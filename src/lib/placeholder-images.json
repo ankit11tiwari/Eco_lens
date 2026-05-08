@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "nature-park-1",
+      "description": "A beautiful local green park.",
+      "imageUrl": "https://picsum.photos/seed/nature1/600/400",
+      "imageHint": "nature park"
+    },
+    {
+      "id": "nature-spot-2",
+      "description": "Quiet lake area for nature discovery.",
+      "imageUrl": "https://picsum.photos/seed/nature2/600/400",
+      "imageHint": "lake nature"
+    },
+    {
+      "id": "pollution-plastic",
+      "description": "Plastic pollution in a water body.",
+      "imageUrl": "https://picsum.photos/seed/pollute1/600/400",
+      "imageHint": "plastic pollution"
+    }
+  ]
 }
