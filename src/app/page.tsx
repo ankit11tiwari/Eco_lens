@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useReports, EnvironmentalCategory } from '@/hooks/use-reports';
 import { Navbar } from '@/components/Navbar';
@@ -19,12 +19,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+// Properly load the map component dynamically with SSR disabled
 const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), { 
   ssr: false,
   loading: () => (
     <div className="w-full h-full bg-background/50 flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin w-10 h-10 text-primary" />
-      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-xs">Ecolens Scanning...</span>
+      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-xs">EcoLens Scanning...</span>
     </div>
   )
 });
@@ -39,7 +40,7 @@ const INDIAN_CITIES = [
 ];
 
 export default function Home() {
-  const { reports, natureSpots, addReport, loading } = useReports();
+  const { reports, natureSpots, addReport } = useReports();
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeFilter, setActiveFilter] = useState<EnvironmentalCategory | 'all'>('all');
@@ -77,8 +78,13 @@ export default function Home() {
   // Fetch AQI for current map center
   useEffect(() => {
     const fetchAQI = async () => {
-      const data = await fetchAirQuality(mapCenter[0], mapCenter[1]);
-      setAqiData(data);
+      try {
+        const data = await fetchAirQuality(mapCenter[0], mapCenter[1]);
+        setAqiData(data);
+      } catch (err) {
+        // Errors are handled inside the service, but we catch unhandled ones here
+        setAqiData({ aqi: 0, pm25: 0, no2: 0, status: 'N/A' });
+      }
     };
     const timer = setTimeout(fetchAQI, 1000); // Debounce map moves
     return () => clearTimeout(timer);
