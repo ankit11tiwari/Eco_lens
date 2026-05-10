@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import { useReports } from '@/hooks/use-reports';
+import { useReports, EnvironmentalCategory } from '@/hooks/use-reports';
 import { Navbar } from '@/components/Navbar';
 import { ReportModal } from '@/components/Report/ReportModal';
 import { DiscoverSidebar } from '@/components/Sidebar/DiscoverSidebar';
@@ -18,13 +18,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Dynamic import for Leaflet (No SSR)
 const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), { 
   ssr: false,
   loading: () => (
     <div className="w-full h-full bg-background/50 flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin w-10 h-10 text-primary" />
-      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-xs">Loading Terrain Data...</span>
+      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-xs">Ecolens Scanning...</span>
     </div>
   )
 });
@@ -42,8 +41,9 @@ export default function Home() {
   const { reports, natureSpots, addReport, loading } = useReports();
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activeFilter, setActiveFilter] = useState<EnvironmentalCategory | 'all'>('all');
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [mapCenter, setMapCenter] = useState<[number, number]>([20.5937, 78.9629]); // India Center
+  const [mapCenter, setMapCenter] = useState<[number, number]>([20.5937, 78.9629]);
   const { toast } = useToast();
 
   const handleLocateMe = useCallback(() => {
@@ -53,14 +53,14 @@ export default function Home() {
           const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
           setMapCenter(coords);
           toast({
-            title: "Location Found",
-            description: "Map centered on your current position.",
+            title: "Scanner Synced",
+            description: "Live view adjusted to your current coordinates.",
           });
         },
         () => {
           toast({
-            title: "Location Error",
-            description: "Could not access your location. Using default center.",
+            title: "Sync Error",
+            description: "GPS signal lost. Reverting to regional center.",
             variant: "destructive",
           });
         }
@@ -83,13 +83,13 @@ export default function Home() {
     try {
       await addReport(data);
       toast({
-        title: "Contribution Shared!",
-        description: "Your report helps the community preserve our local ecosystem.",
+        title: "Zone Reported",
+        description: "Your data has been sent for environmental verification.",
       });
     } catch (error) {
       toast({
-        title: "System Error",
-        description: "We couldn't reach the database. Please try again later.",
+        title: "Broadcast Failed",
+        description: "Network instability detected. Data cached for retry.",
         variant: "destructive"
       });
     }
@@ -104,26 +104,25 @@ export default function Home() {
     <main className="relative w-screen h-screen overflow-hidden bg-background">
       <Navbar />
       
-      {/* Background Map View */}
       <div className="absolute inset-0 z-0">
         <LeafletMap 
           reports={reports} 
           natureSpots={natureSpots} 
           center={mapCenter} 
           onMapClick={handleMapClick}
+          filter={activeFilter}
         />
       </div>
 
-      {/* Sidebar Discovery Panel */}
       <DiscoverSidebar 
         natureSpots={natureSpots} 
         reports={reports} 
-        isOpen={sidebarOpen} 
+        isOpen={sidebarOpen}
+        activeFilter={activeFilter}
+        onFilterChange={setActiveFilter}
       />
 
-      {/* Map Control Overlays */}
       <div className="absolute bottom-8 right-8 z-[1001] flex flex-col gap-3">
-        {/* City Selector */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button 
@@ -170,25 +169,24 @@ export default function Home() {
         
         <Button 
           size="lg" 
-          className="rounded-full h-16 px-8 shadow-2xl gap-3 text-lg font-black bg-primary hover:bg-primary/90 text-white border-2 border-white/30 animate-in slide-in-from-bottom-8 duration-700"
+          className="rounded-full h-16 px-8 shadow-2xl gap-3 text-lg font-black bg-primary hover:bg-primary/90 text-white border-2 border-white/30"
           onClick={handleFloatingAction}
         >
           <Plus className="w-7 h-7 stroke-[3px]" />
-          Report Incident
+          Log Pollution
         </Button>
       </div>
 
-      {/* Mini Stats Card */}
       <div className="hidden md:block absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
         <div className="px-6 py-3 bg-white/80 backdrop-blur-lg rounded-full border border-white shadow-xl flex items-center gap-8 pointer-events-auto">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(74,191,38,0.5)]" />
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Active Spots: <span className="text-primary">{natureSpots.length + reports.length}</span></span>
+            <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Safe: <span className="text-primary">{natureSpots.filter(s => s.status === 'safe').length}</span></span>
           </div>
           <div className="w-px h-4 bg-border" />
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-accent shadow-[0_0_8px_rgba(207,221,81,0.5)]" />
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Focus: <span className="text-accent-foreground/70">India</span></span>
+            <div className="w-3 h-3 rounded-full bg-destructive shadow-[0_0_8px_rgba(239,68,68,0.5)]" />
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Hotspots: <span className="text-destructive">{reports.length + natureSpots.filter(s => s.status === 'polluted').length}</span></span>
           </div>
         </div>
       </div>

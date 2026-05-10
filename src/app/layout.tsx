@@ -4,8 +4,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Green Map | Civic Environmental Discovery',
-  description: 'Report pollution and discover nature spots in your community.',
+  title: 'Ecolens AI | India Environmental Intelligence',
+  description: 'AI-powered environmental monitoring for air, water, and land quality across India.',
 };
 
 export default function RootLayout({
