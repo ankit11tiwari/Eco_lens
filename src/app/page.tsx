@@ -19,13 +19,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Properly load the map component dynamically with SSR disabled
+// Load map with SSR disabled to prevent hydration errors
 const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), { 
   ssr: false,
   loading: () => (
-    <div className="w-full h-full bg-background/50 flex flex-col items-center justify-center gap-4">
-      <Loader2 className="animate-spin w-10 h-10 text-primary" />
-      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-xs">EcoLens Scanning...</span>
+    <div className="w-full h-full bg-background flex flex-col items-center justify-center gap-4">
+      <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-[10px]">Syncing Satellite Data...</span>
     </div>
   )
 });
@@ -50,20 +50,20 @@ export default function Home() {
   const { toast } = useToast();
 
   const handleLocateMe = useCallback(() => {
-    if (navigator.geolocation) {
+    if (typeof window !== 'undefined' && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
           setMapCenter(coords);
           toast({
             title: "Scanner Synced",
-            description: "Live view adjusted to your current coordinates.",
+            description: "Live view adjusted to your coordinates.",
           });
         },
         () => {
           toast({
-            title: "Sync Error",
-            description: "GPS signal lost. Reverting to regional center.",
+            title: "GPS Error",
+            description: "Could not retrieve your location.",
             variant: "destructive",
           });
         }
@@ -75,18 +75,12 @@ export default function Home() {
     handleLocateMe();
   }, [handleLocateMe]);
 
-  // Fetch AQI for current map center
   useEffect(() => {
     const fetchAQI = async () => {
-      try {
-        const data = await fetchAirQuality(mapCenter[0], mapCenter[1]);
-        setAqiData(data);
-      } catch (err) {
-        // Errors are handled inside the service, but we catch unhandled ones here
-        setAqiData({ aqi: 0, pm25: 0, no2: 0, status: 'N/A' });
-      }
+      const data = await fetchAirQuality(mapCenter[0], mapCenter[1]);
+      setAqiData(data);
     };
-    const timer = setTimeout(fetchAQI, 1000); // Debounce map moves
+    const timer = setTimeout(fetchAQI, 800);
     return () => clearTimeout(timer);
   }, [mapCenter]);
 
@@ -99,22 +93,14 @@ export default function Home() {
 
   const handleSuccess = async (data: any) => {
     try {
-      await addReport(data);
+      addReport(data);
       toast({
-        title: "Zone Reported",
-        description: "Your data has been sent for environmental verification.",
+        title: "Report Transmitted",
+        description: "Your incident data is now live on the map.",
       });
     } catch (error) {
-      toast({
-        title: "Broadcast Failed",
-        variant: "destructive"
-      });
+      toast({ title: "Transmission Failed", variant: "destructive" });
     }
-  };
-
-  const handleFloatingAction = () => {
-    setSelectedLocation({ lat: mapCenter[0], lng: mapCenter[1] });
-    setReportModalOpen(true);
   };
 
   return (
@@ -188,7 +174,10 @@ export default function Home() {
         <Button 
           size="lg" 
           className="rounded-full h-16 px-8 shadow-2xl gap-3 text-lg font-black bg-primary hover:bg-primary/90 text-white border-2 border-white/30"
-          onClick={handleFloatingAction}
+          onClick={() => {
+            setSelectedLocation({ lat: mapCenter[0], lng: mapCenter[1] });
+            setReportModalOpen(true);
+          }}
         >
           <Plus className="w-7 h-7 stroke-[3px]" />
           Log Pollution

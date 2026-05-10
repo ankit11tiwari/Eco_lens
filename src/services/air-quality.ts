@@ -32,7 +32,7 @@ export async function fetchAirQuality(lat: number, lng: number): Promise<AirQual
       const errorText = await response.text();
       // Log the error for debugging but return a default object to prevent UI crash
       console.warn('Air Quality API Error:', response.status, errorText);
-      return { aqi: 0, pm25: 0, no2: 0, status: 'Service Unavailable' };
+      return { aqi: 0, pm25: 0, no2: 0, status: 'Service Limited' };
     }
 
     const data = await response.json();

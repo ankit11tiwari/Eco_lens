@@ -34,7 +34,6 @@ export function useReports() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Real-time pollution reports from Firestore
     const q = query(collection(db, 'reports'), orderBy('createdAt', 'desc'));
     const unsubscribeReports = onSnapshot(q, (snapshot) => {
       const reportList = snapshot.docs.map(doc => ({
@@ -45,23 +44,27 @@ export function useReports() {
       setLoading(false);
     });
 
-    // Curated "Safe Havens" across India
+    // Curated "Safe Havens" focused on India's top eco-spots
     setNatureSpots([
       { 
         id: 's1', lat: 28.5921, lng: 77.2187, type: 'nature', category: 'nature', status: 'safe',
-        title: 'Lodhi Garden Reserve', description: 'Major urban lung in Delhi. Monitored for clean air and biodiversity.' 
+        title: 'Lodhi Garden Reserve', description: 'Major urban lung in Delhi. Monitored for clean air and historical biodiversity.' 
       },
       { 
         id: 's2', lat: 13.0305, lng: 80.2452, type: 'nature', category: 'nature', status: 'safe',
-        title: 'Guindy National Park', description: 'Protected forest in Chennai ensuring stable PM2.5 levels.' 
+        title: 'Guindy National Park', description: 'Protected forest in Chennai ensuring stable oxygen levels and micro-habitat protection.' 
       },
       { 
-        id: 's3', lat: 12.9716, lng: 77.5946, type: 'nature', category: 'nature', status: 'safe',
-        title: 'Lalbagh Botanical', description: 'Critical green cover in Bangalore maintaining safe air quality index.' 
+        id: 's3', lat: 12.9141, lng: 74.8560, type: 'nature', category: 'nature', status: 'safe',
+        title: 'Western Ghats Corridor', description: 'UNESCO heritage zone with pristine water sources and high air purity.' 
       },
       { 
         id: 's4', lat: 22.5626, lng: 88.3630, type: 'nature', category: 'nature', status: 'safe',
-        title: 'Eco Park Kolkata', description: 'Restored ecological zone providing a clean water and air buffer.' 
+        title: 'Eco Park Kolkata', description: 'Restored wetlands providing a massive urban carbon sink.' 
+      },
+      { 
+        id: 's5', lat: 19.2295, lng: 72.9184, type: 'nature', category: 'nature', status: 'safe',
+        title: 'Sanjay Gandhi NP', description: 'Vital forest cover for Mumbai, acting as a natural air purifier.' 
       }
     ]);
 
@@ -69,10 +72,11 @@ export function useReports() {
   }, []);
 
   const addReport = async (reportData: Omit<Report, 'id'>) => {
-    await addDoc(collection(db, 'reports'), {
+    // Optimistically initiate the write
+    addDoc(collection(db, 'reports'), {
       ...reportData,
       createdAt: serverTimestamp(),
-      status: 'polluted' // All user reports are categorized as polluted zones
+      status: 'polluted'
     });
   };
 

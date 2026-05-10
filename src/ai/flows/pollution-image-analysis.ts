@@ -1,11 +1,9 @@
 
 'use server';
 /**
- * @fileOverview A Genkit flow for analyzing pollution images.
+ * @fileOverview A Genkit flow for analyzing pollution images in India.
  *
  * - analyzePollutionImage - A function that handles the pollution image analysis process.
- * - PollutionImageAnalysisInput - The input type for the analyzePollutionImage function.
- * - PollutionImageAnalysisOutput - The return type for the analyzePollutionImage function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -34,7 +32,7 @@ const PollutionImageAnalysisOutputSchema = z.object({
     .describe('A detailed description of the observed pollution.'),
   remediationSuggestion: z
     .string()
-    .describe('A suggestion on how to address or mitigate this specific pollution.'),
+    .describe('A suggestion on how to address or mitigate this specific pollution based on Indian standards.'),
 });
 export type PollutionImageAnalysisOutput = z.infer<
   typeof PollutionImageAnalysisOutputSchema
@@ -50,13 +48,17 @@ const pollutionImageAnalysisPrompt = ai.definePrompt({
   name: 'pollutionImageAnalysisPrompt',
   input: {schema: PollutionImageAnalysisInputSchema},
   output: {schema: PollutionImageAnalysisOutputSchema},
-  prompt: `You are an environmental intelligence AI. Analyze this image for pollution.
+  prompt: `You are an expert environmental intelligence AI specializing in India's environmental status (Air, Water, and Land quality).
+  
+  Analyze the provided image for any environmental incidents or pollution.
+  
+  Your analysis should align with current Indian environmental guidelines (like those from the CPCB).
   
   Provide:
-  1. Pollution Type
-  2. Severity (Low, Medium, High)
-  3. Detailed Description
-  4. Remediation Suggestion based on Indian environmental guidelines.
+  1. Pollution Type: Be specific (e.g., "Ganga River Plastic Waste", "Industrial Smog").
+  2. Severity: Low, Medium, or High based on the impact on the local ecosystem.
+  3. Detailed Description: What exactly is visible?
+  4. Remediation Suggestion: What immediate steps can be taken by the citizen or local authorities?
 
   Image: {{media url=photoDataUri}}`,
 });
