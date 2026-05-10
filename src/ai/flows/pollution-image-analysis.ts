@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow for analyzing pollution images.
@@ -14,7 +15,7 @@ const PollutionImageAnalysisInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
-      "A photo of a pollution incident, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "A photo of a pollution incident, as a data URI that must include a MIME type and use Base64 encoding."
     ),
 });
 export type PollutionImageAnalysisInput = z.infer<
@@ -22,12 +23,18 @@ export type PollutionImageAnalysisInput = z.infer<
 >;
 
 const PollutionImageAnalysisOutputSchema = z.object({
-  typeOfPollution: z
+  pollutionType: z
     .string()
-    .describe('The classified type of pollution (e.g., plastic, oil, chemical, litter, air, water).'),
+    .describe('The classified type of pollution (e.g., Plastic Waste, Oil Spill, Smog, Chemical Leak).'),
+  severity: z
+    .enum(['Low', 'Medium', 'High'])
+    .describe('The assessed severity of the pollution.'),
   description: z
     .string()
-    .describe('A detailed description of the pollution observed in the image.'),
+    .describe('A detailed description of the observed pollution.'),
+  remediationSuggestion: z
+    .string()
+    .describe('A suggestion on how to address or mitigate this specific pollution.'),
 });
 export type PollutionImageAnalysisOutput = z.infer<
   typeof PollutionImageAnalysisOutputSchema
@@ -43,16 +50,15 @@ const pollutionImageAnalysisPrompt = ai.definePrompt({
   name: 'pollutionImageAnalysisPrompt',
   input: {schema: PollutionImageAnalysisInputSchema},
   output: {schema: PollutionImageAnalysisOutputSchema},
-  prompt: `You are an AI assistant specialized in identifying and classifying environmental pollution from images.
+  prompt: `You are an environmental intelligence AI. Analyze this image for pollution.
+  
+  Provide:
+  1. Pollution Type
+  2. Severity (Low, Medium, High)
+  3. Detailed Description
+  4. Remediation Suggestion based on Indian environmental guidelines.
 
-Analyze the provided image of a pollution incident. Identify the main type of pollution and provide a detailed description of what is visible.
-
-Possible types of pollution include: plastic, oil, chemical, litter, air, water, industrial waste, agricultural runoff, noise, light, etc.
-Choose the most accurate and specific type.
-
-Image: {{media url=photoDataUri}}
-
-Focus on extracting precise information to accurately classify and describe the pollution. Your response should strictly follow the JSON output schema provided.`,
+  Image: {{media url=photoDataUri}}`,
 });
 
 const pollutionImageAnalysisFlow = ai.defineFlow(
@@ -62,9 +68,7 @@ const pollutionImageAnalysisFlow = ai.defineFlow(
     outputSchema: PollutionImageAnalysisOutputSchema,
   },
   async input => {
-    const {output} = await pollutionImageAnalysisPrompt(input, {
-      model: 'googleai/gemini-1.5-flash-latest',
-    });
+    const {output} = await pollutionImageAnalysisPrompt(input);
     return output!;
   }
 );

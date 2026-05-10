@@ -2,11 +2,12 @@
 "use client";
 
 import { BaseSpot, Report, EnvironmentalCategory } from '@/hooks/use-reports';
-import { TreePine, AlertTriangle, Search, ChevronRight, Wind, Droplets, Mountain, CheckCircle2 } from 'lucide-react';
+import { TreePine, AlertTriangle, Search, Wind, Droplets, Mountain, CheckCircle2, Info } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { AirQualityData } from '@/services/air-quality';
 
 interface DiscoverSidebarProps {
   natureSpots: BaseSpot[];
@@ -14,9 +15,10 @@ interface DiscoverSidebarProps {
   isOpen: boolean;
   activeFilter: string;
   onFilterChange: (filter: EnvironmentalCategory | 'all') => void;
+  aqiData: AirQualityData | null;
 }
 
-export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, onFilterChange }: DiscoverSidebarProps) {
+export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, onFilterChange, aqiData }: DiscoverSidebarProps) {
   const allSpots = [...natureSpots, ...reports];
   const safeCount = allSpots.filter(s => s.status === 'safe').length;
   const pollutedCount = allSpots.filter(s => s.status === 'polluted').length;
@@ -32,6 +34,31 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
           <Badge variant="secondary" className="bg-primary/10 text-primary uppercase text-[10px] font-black">
             India Status
           </Badge>
+        </div>
+
+        {/* Real-time AQI Panel */}
+        <div className="p-4 rounded-2xl bg-white/50 border border-white shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Local Air Quality</span>
+            {aqiData && (
+              <Badge className={cn(
+                "uppercase text-[9px] font-black",
+                aqiData.aqi < 50 ? "bg-green-500" : aqiData.aqi < 100 ? "bg-yellow-500" : "bg-red-500"
+              )}>
+                {aqiData.status}
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-end justify-between">
+            <div>
+              <p className="text-4xl font-black text-foreground">{aqiData?.aqi || '--'}</p>
+              <p className="text-[10px] font-bold text-muted-foreground">AQI Index</p>
+            </div>
+            <div className="text-right space-y-0.5">
+              <p className="text-[10px] font-bold text-muted-foreground">PM2.5: <span className="text-foreground">{aqiData?.pm25 || '--'}</span></p>
+              <p className="text-[10px] font-bold text-muted-foreground">NO2: <span className="text-foreground">{aqiData?.no2 || '--'}</span></p>
+            </div>
+          </div>
         </div>
         
         {/* Environmental Type Filters */}
@@ -56,14 +83,6 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
               <span className="text-[9px] font-bold uppercase">{f.label}</span>
             </button>
           ))}
-        </div>
-
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input 
-            placeholder="Search hotspots..." 
-            className="pl-9 rounded-2xl border-none bg-muted/50 focus-visible:ring-primary/30 h-10"
-          />
         </div>
       </div>
 
@@ -101,6 +120,11 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
                     <AlertTriangle size={12} className="text-destructive" />
                   </div>
                   <p className="text-[10px] text-muted-foreground line-clamp-1 mt-1">{spot.description}</p>
+                  {spot.severity && (
+                    <Badge variant="outline" className="mt-2 text-[8px] font-black uppercase border-destructive/30 text-destructive h-5">
+                      {spot.severity} Severity
+                    </Badge>
+                  )}
                 </button>
               ))}
             </div>
@@ -111,7 +135,7 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
       <div className="p-4 bg-primary/5 border-t border-primary/10 flex flex-col gap-2">
         <div className="flex items-center justify-between px-1">
           <span className="text-[9px] font-black uppercase text-muted-foreground">National Overview</span>
-          <span className="text-[9px] font-black uppercase text-primary underline">Status: Fair</span>
+          <span className="text-[9px] font-black uppercase text-primary flex items-center gap-1"><Info size={10} /> Live Data</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex-1 p-2 rounded-2xl bg-white/50 border border-white flex flex-col items-center">
@@ -120,7 +144,7 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
           </div>
           <div className="flex-1 p-2 rounded-2xl bg-white/50 border border-white flex flex-col items-center">
             <span className="text-[9px] font-black uppercase text-muted-foreground">Alerts</span>
-            <span className="text-xs font-bold text-destructive">24 active</span>
+            <span className="text-xs font-bold text-destructive">{pollutedCount} active</span>
           </div>
         </div>
       </div>

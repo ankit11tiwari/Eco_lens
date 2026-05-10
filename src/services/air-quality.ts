@@ -1,0 +1,47 @@
+
+'use client';
+
+export interface AirQualityData {
+  aqi: number;
+  pm25: number;
+  no2: number;
+  status: string;
+}
+
+const GOOGLE_CLOUD_API_KEY = 'AIzaSyBXECSbgc6tdTLrbv3iAoYR1Q_7Lxw-nQ4';
+
+export async function fetchAirQuality(lat: number, lng: number): Promise<AirQualityData> {
+  try {
+    const url = `https://airquality.googleapis.com/v1/currentConditions:lookup?key=${GOOGLE_CLOUD_API_KEY}`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        location: { latitude: lat, longitude: lng },
+        extraComputations: ["POLLUTANT_ADDITIONAL_INFO"]
+      })
+    });
+
+    if (!response.ok) throw new Error('Failed to fetch AQI');
+
+    const data = await response.json();
+    
+    // Extract AQI and specific pollutants
+    const index = data.indexes?.[0];
+    const pollutants = data.pollutants || [];
+    
+    const pm25 = pollutants.find((p: any) => p.code === 'pm25')?.concentration?.value || 0;
+    const no2 = pollutants.find((p: any) => p.code === 'no2')?.concentration?.value || 0;
+
+    return {
+      aqi: index?.aqi || 0,
+      pm25: Math.round(pm25),
+      no2: Math.round(no2),
+      status: index?.category || 'Unknown'
+    };
+  } catch (error) {
+    console.error('Air Quality API Error:', error);
+    return { aqi: 0, pm25: 0, no2: 0, status: 'N/A' };
+  }
+}

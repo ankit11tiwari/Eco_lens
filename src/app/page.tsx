@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useReports, EnvironmentalCategory } from '@/hooks/use-reports';
 import { Navbar } from '@/components/Navbar';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Target, Compass, Loader2, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { fetchAirQuality, AirQualityData } from '@/services/air-quality';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,6 +45,7 @@ export default function Home() {
   const [activeFilter, setActiveFilter] = useState<EnvironmentalCategory | 'all'>('all');
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([20.5937, 78.9629]);
+  const [aqiData, setAqiData] = useState<AirQualityData | null>(null);
   const { toast } = useToast();
 
   const handleLocateMe = useCallback(() => {
@@ -72,6 +74,16 @@ export default function Home() {
     handleLocateMe();
   }, [handleLocateMe]);
 
+  // Fetch AQI for current map center
+  useEffect(() => {
+    const fetchAQI = async () => {
+      const data = await fetchAirQuality(mapCenter[0], mapCenter[1]);
+      setAqiData(data);
+    };
+    const timer = setTimeout(fetchAQI, 1000); // Debounce map moves
+    return () => clearTimeout(timer);
+  }, [mapCenter]);
+
   const handleMapClick = (lat: number, lng: number) => {
     if (!reportModalOpen) {
       setSelectedLocation({ lat, lng });
@@ -89,7 +101,6 @@ export default function Home() {
     } catch (error) {
       toast({
         title: "Broadcast Failed",
-        description: "Network instability detected. Data cached for retry.",
         variant: "destructive"
       });
     }
@@ -120,6 +131,7 @@ export default function Home() {
         isOpen={sidebarOpen}
         activeFilter={activeFilter}
         onFilterChange={setActiveFilter}
+        aqiData={aqiData}
       />
 
       <div className="absolute bottom-8 right-8 z-[1001] flex flex-col gap-3">
@@ -175,20 +187,6 @@ export default function Home() {
           <Plus className="w-7 h-7 stroke-[3px]" />
           Log Pollution
         </Button>
-      </div>
-
-      <div className="hidden md:block absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
-        <div className="px-6 py-3 bg-white/80 backdrop-blur-lg rounded-full border border-white shadow-xl flex items-center gap-8 pointer-events-auto">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Safe: <span className="text-primary">{natureSpots.filter(s => s.status === 'safe').length}</span></span>
-          </div>
-          <div className="w-px h-4 bg-border" />
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-destructive shadow-[0_0_8px_rgba(239,68,68,0.5)]" />
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Hotspots: <span className="text-destructive">{reports.length + natureSpots.filter(s => s.status === 'polluted').length}</span></span>
-          </div>
-        </div>
       </div>
 
       <ReportModal 

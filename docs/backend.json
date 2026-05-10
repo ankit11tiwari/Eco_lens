@@ -1,0 +1,33 @@
+
+{
+  "entities": {
+    "Report": {
+      "title": "Pollution Report",
+      "description": "A report of an environmental incident logged by a user.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "pollutionType": { "type": "string" },
+        "severity": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "remediationSuggestion": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "category": { "type": "string", "enum": ["air", "water", "land", "nature"] },
+        "status": { "type": "string", "enum": ["polluted", "safe"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "lat", "lng", "category", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "User-submitted environmental reports."
+    }
+  }
+}
