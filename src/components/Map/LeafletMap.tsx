@@ -2,11 +2,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { BaseSpot, Report } from '@/hooks/use-reports';
-import { TreePine, AlertTriangle, MapPin, Sparkles, Navigation } from 'lucide-react';
+import { TreePine, AlertTriangle, Navigation, Sparkles } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 // Custom Marker Icons using Tailwind and Lucide
@@ -40,6 +40,14 @@ interface LeafletMapProps {
   natureSpots: BaseSpot[];
   center: [number, number];
   onMapClick?: (lat: number, lng: number) => void;
+}
+
+function ChangeView({ center }: { center: [number, number] }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, 13, { animate: true });
+  }, [center, map]);
+  return null;
 }
 
 function MapClickHandler({ onClick }: { onClick?: (lat: number, lng: number) => void }) {
@@ -78,6 +86,7 @@ export default function LeafletMap({ reports, natureSpots, center, onMapClick }:
         url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png"
       />
       
+      <ChangeView center={center} />
       <MapClickHandler onClick={onMapClick} />
 
       {/* Nature Spots */}

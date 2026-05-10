@@ -38,10 +38,12 @@ export function useReports() {
       setLoading(false);
     });
 
-    // Mock some nature spots for discovery feature
+    // Nature spots in India for discovery feature
     setNatureSpots([
-      { id: 'n1', lat: 51.505, lng: -0.09, type: 'nature', title: 'Central Park Greenery', description: 'A lovely place for morning walks.' },
-      { id: 'n2', lat: 51.51, lng: -0.1, type: 'nature', title: 'Riverside Path', description: 'Great biodiversity near the river.' }
+      { id: 'n1', lat: 28.5921, lng: 77.2187, type: 'nature', title: 'Lodhi Garden, Delhi', description: 'A city park containing tombs of the Lodi dynasty and beautiful greenery.' },
+      { id: 'n2', lat: 12.9763, lng: 77.5913, type: 'nature', title: 'Cubbon Park, Bangalore', description: 'A major sightseeing attraction and lung area of the city.' },
+      { id: 'n3', lat: 19.2295, lng: 72.9192, type: 'nature', title: 'Sanjay Gandhi National Park, Mumbai', description: 'One of the very few national parks situated within a city limit.' },
+      { id: 'n4', lat: 13.0305, lng: 80.2452, type: 'nature', title: 'Theosophical Society Garden, Chennai', description: 'Sprawling gardens with ancient Banyan trees and river views.' }
     ]);
 
     return () => unsubscribeReports();

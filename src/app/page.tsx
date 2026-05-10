@@ -1,15 +1,22 @@
+
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useReports } from '@/hooks/use-reports';
 import { Navbar } from '@/components/Navbar';
 import { ReportModal } from '@/components/Report/ReportModal';
 import { DiscoverSidebar } from '@/components/Sidebar/DiscoverSidebar';
 import { Button } from '@/components/ui/button';
-import { Plus, Target, Compass, Loader2 } from 'lucide-react';
+import { Plus, Target, Compass, Loader2, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 // Dynamic import for Leaflet (No SSR)
 const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), { 
@@ -22,26 +29,48 @@ const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), {
   )
 });
 
+const INDIAN_CITIES = [
+  { name: "Delhi", coords: [28.6139, 77.2090] as [number, number] },
+  { name: "Mumbai", coords: [19.0760, 72.8777] as [number, number] },
+  { name: "Bangalore", coords: [12.9716, 77.5946] as [number, number] },
+  { name: "Chennai", coords: [13.0827, 80.2707] as [number, number] },
+  { name: "Kolkata", coords: [22.5726, 88.3639] as [number, number] },
+  { name: "Hyderabad", coords: [17.3850, 78.4867] as [number, number] },
+];
+
 export default function Home() {
   const { reports, natureSpots, addReport, loading } = useReports();
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [userLocation, setUserLocation] = useState<[number, number]>([51.505, -0.09]);
+  const [mapCenter, setMapCenter] = useState<[number, number]>([20.5937, 78.9629]); // India Center
   const { toast } = useToast();
 
-  useEffect(() => {
+  const handleLocateMe = useCallback(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setUserLocation([position.coords.latitude, position.coords.longitude]);
+          const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
+          setMapCenter(coords);
+          toast({
+            title: "Location Found",
+            description: "Map centered on your current position.",
+          });
         },
         () => {
-          console.warn("Geolocation permission denied. Using default center.");
+          toast({
+            title: "Location Error",
+            description: "Could not access your location. Using default center.",
+            variant: "destructive",
+          });
         }
       );
     }
-  }, []);
+  }, [toast]);
+
+  useEffect(() => {
+    handleLocateMe();
+  }, [handleLocateMe]);
 
   const handleMapClick = (lat: number, lng: number) => {
     if (!reportModalOpen) {
@@ -67,7 +96,7 @@ export default function Home() {
   };
 
   const handleFloatingAction = () => {
-    setSelectedLocation({ lat: userLocation[0], lng: userLocation[1] });
+    setSelectedLocation({ lat: mapCenter[0], lng: mapCenter[1] });
     setReportModalOpen(true);
   };
 
@@ -80,7 +109,7 @@ export default function Home() {
         <LeafletMap 
           reports={reports} 
           natureSpots={natureSpots} 
-          center={userLocation} 
+          center={mapCenter} 
           onMapClick={handleMapClick}
         />
       </div>
@@ -94,6 +123,30 @@ export default function Home() {
 
       {/* Map Control Overlays */}
       <div className="absolute bottom-8 right-8 z-[1001] flex flex-col gap-3">
+        {/* City Selector */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button 
+              variant="secondary" 
+              size="icon" 
+              className="w-14 h-14 rounded-full shadow-2xl border border-white/40 bg-white/80 backdrop-blur-md hover:scale-110 transition-transform"
+            >
+              <MapPin className="w-7 h-7 text-primary" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2 backdrop-blur-xl bg-white/90 border-white/40">
+            {INDIAN_CITIES.map((city) => (
+              <DropdownMenuItem 
+                key={city.name} 
+                onClick={() => setMapCenter(city.coords)}
+                className="rounded-xl font-bold text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+              >
+                {city.name}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <Button 
           variant="secondary" 
           size="icon" 
@@ -110,7 +163,7 @@ export default function Home() {
           variant="secondary" 
           size="icon" 
           className="w-14 h-14 rounded-full shadow-2xl border border-white/40 bg-white/80 backdrop-blur-md hover:scale-110 transition-transform"
-          onClick={() => {}} 
+          onClick={handleLocateMe} 
         >
           <Target className="w-7 h-7 text-primary" />
         </Button>
@@ -125,7 +178,7 @@ export default function Home() {
         </Button>
       </div>
 
-      {/* Mini Stats Card (Mobile Hidden) */}
+      {/* Mini Stats Card */}
       <div className="hidden md:block absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
         <div className="px-6 py-3 bg-white/80 backdrop-blur-lg rounded-full border border-white shadow-xl flex items-center gap-8 pointer-events-auto">
           <div className="flex items-center gap-2">
@@ -135,7 +188,7 @@ export default function Home() {
           <div className="w-px h-4 bg-border" />
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-accent shadow-[0_0_8px_rgba(207,221,81,0.5)]" />
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Last Report: <span className="text-accent-foreground/70">2m ago</span></span>
+            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Focus: <span className="text-accent-foreground/70">India</span></span>
           </div>
         </div>
       </div>
