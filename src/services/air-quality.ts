@@ -1,6 +1,11 @@
 
 'use client';
 
+/**
+ * Service to fetch air quality data from the Google Air Quality API.
+ * Uses the provided API Key for authenticated requests.
+ */
+
 export interface AirQualityData {
   aqi: number;
   pm25: number;
@@ -27,7 +32,7 @@ export async function fetchAirQuality(lat: number, lng: number): Promise<AirQual
 
     const data = await response.json();
     
-    // Extract AQI and specific pollutants
+    // Extract AQI and specific pollutants (PM2.5 and NO2)
     const index = data.indexes?.[0];
     const pollutants = data.pollutants || [];
     
@@ -38,7 +43,7 @@ export async function fetchAirQuality(lat: number, lng: number): Promise<AirQual
       aqi: index?.aqi || 0,
       pm25: Math.round(pm25),
       no2: Math.round(no2),
-      status: index?.category || 'Unknown'
+      status: index?.category || 'Moderate'
     };
   } catch (error) {
     console.error('Air Quality API Error:', error);

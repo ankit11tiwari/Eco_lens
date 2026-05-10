@@ -20,11 +20,11 @@ export interface BaseSpot {
   severity?: 'Low' | 'Medium' | 'High';
   remediationSuggestion?: string;
   imageUrl?: string;
+  pollutionType?: string;
 }
 
 export interface Report extends BaseSpot {
   type: 'pollution';
-  pollutionType?: string;
   createdAt?: any;
 }
 
@@ -34,7 +34,7 @@ export function useReports() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Real reports from Firestore
+    // Real-time pollution reports from Firestore
     const q = query(collection(db, 'reports'), orderBy('createdAt', 'desc'));
     const unsubscribeReports = onSnapshot(q, (snapshot) => {
       const reportList = snapshot.docs.map(doc => ({
@@ -45,19 +45,23 @@ export function useReports() {
       setLoading(false);
     });
 
-    // Curated safe spots across India
+    // Curated "Safe Havens" across India
     setNatureSpots([
       { 
         id: 's1', lat: 28.5921, lng: 77.2187, type: 'nature', category: 'nature', status: 'safe',
-        title: 'Lodhi Garden Reserve', description: 'Consistently monitored urban lung of Delhi. Maintaining safe PM2.5 levels.' 
+        title: 'Lodhi Garden Reserve', description: 'Major urban lung in Delhi. Monitored for clean air and biodiversity.' 
       },
       { 
         id: 's2', lat: 13.0305, lng: 80.2452, type: 'nature', category: 'nature', status: 'safe',
-        title: 'Adyar Estuary', description: 'Restored ecosystem in Chennai. High water quality index.' 
+        title: 'Guindy National Park', description: 'Protected forest in Chennai ensuring stable PM2.5 levels.' 
       },
       { 
         id: 's3', lat: 12.9716, lng: 77.5946, type: 'nature', category: 'nature', status: 'safe',
-        title: 'Cubbon Park', description: 'Lush greenery in Bangalore providing clean air to the city center.' 
+        title: 'Lalbagh Botanical', description: 'Critical green cover in Bangalore maintaining safe air quality index.' 
+      },
+      { 
+        id: 's4', lat: 22.5626, lng: 88.3630, type: 'nature', category: 'nature', status: 'safe',
+        title: 'Eco Park Kolkata', description: 'Restored ecological zone providing a clean water and air buffer.' 
       }
     ]);
 
@@ -65,9 +69,10 @@ export function useReports() {
   }, []);
 
   const addReport = async (reportData: Omit<Report, 'id'>) => {
-    addDoc(collection(db, 'reports'), {
+    await addDoc(collection(db, 'reports'), {
       ...reportData,
       createdAt: serverTimestamp(),
+      status: 'polluted' // All user reports are categorized as polluted zones
     });
   };
 

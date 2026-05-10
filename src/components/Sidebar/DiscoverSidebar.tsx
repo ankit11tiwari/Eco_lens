@@ -2,9 +2,8 @@
 "use client";
 
 import { BaseSpot, Report, EnvironmentalCategory } from '@/hooks/use-reports';
-import { TreePine, AlertTriangle, Search, Wind, Droplets, Mountain, CheckCircle2, Info } from 'lucide-react';
+import { TreePine, AlertTriangle, Search, Wind, Droplets, Mountain, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { AirQualityData } from '@/services/air-quality';
@@ -23,6 +22,13 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
   const safeCount = allSpots.filter(s => s.status === 'safe').length;
   const pollutedCount = allSpots.filter(s => s.status === 'polluted').length;
 
+  const getAqiColor = (aqi: number) => {
+    if (aqi < 50) return "bg-green-500";
+    if (aqi < 100) return "bg-yellow-500";
+    if (aqi < 150) return "bg-orange-500";
+    return "bg-red-500";
+  };
+
   return (
     <div className={cn(
       "absolute top-24 left-8 bottom-8 z-[1001] w-80 bg-background/90 backdrop-blur-xl border border-white/40 shadow-2xl rounded-3xl overflow-hidden transition-all duration-500 ease-in-out flex flex-col transform",
@@ -36,17 +42,16 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
           </Badge>
         </div>
 
-        {/* Real-time AQI Panel */}
+        {/* Real-time Environmental Panel */}
         <div className="p-4 rounded-2xl bg-white/50 border border-white shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Local Air Quality</span>
-            {aqiData && (
-              <Badge className={cn(
-                "uppercase text-[9px] font-black",
-                aqiData.aqi < 50 ? "bg-green-500" : aqiData.aqi < 100 ? "bg-yellow-500" : "bg-red-500"
-              )}>
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Local Air Intelligence</span>
+            {aqiData ? (
+              <Badge className={cn("uppercase text-[9px] font-black", getAqiColor(aqiData.aqi))}>
                 {aqiData.status}
               </Badge>
+            ) : (
+              <Loader2 className="w-3 h-3 animate-spin text-muted-foreground" />
             )}
           </div>
           <div className="flex items-end justify-between">
@@ -61,7 +66,7 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
           </div>
         </div>
         
-        {/* Environmental Type Filters */}
+        {/* Domain Filters */}
         <div className="grid grid-cols-4 gap-1">
           {[
             { id: 'all', icon: CheckCircle2, label: 'All' },
@@ -91,16 +96,16 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
           <section>
             <div className="flex items-center justify-between px-2 mb-3">
               <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-primary" /> Safe Havens
+                <div className="w-2 h-2 rounded-full bg-primary" /> Safe Zones (Green)
               </h3>
               <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">{safeCount}</span>
             </div>
             <div className="space-y-2">
               {allSpots.filter(s => s.status === 'safe' && (activeFilter === 'all' || s.category === activeFilter)).map(spot => (
-                <button key={spot.id} className="w-full p-3 rounded-2xl bg-white/50 hover:bg-white border border-transparent hover:border-primary/20 text-left transition-all group">
-                  <p className="font-bold text-sm leading-tight group-hover:text-primary">{spot.title}</p>
-                  <p className="text-[10px] text-muted-foreground line-clamp-1 mt-1">{spot.description}</p>
-                </button>
+                <div key={spot.id} className="w-full p-3 rounded-2xl bg-white/50 border border-transparent text-left transition-all">
+                  <p className="font-bold text-sm leading-tight text-primary">{spot.title}</p>
+                  <p className="text-[10px] text-muted-foreground line-clamp-2 mt-1">{spot.description}</p>
+                </div>
               ))}
             </div>
           </section>
@@ -108,43 +113,46 @@ export function DiscoverSidebar({ natureSpots, reports, isOpen, activeFilter, on
           <section>
             <div className="flex items-center justify-between px-2 mb-3">
               <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-destructive" /> Polluted Zones
+                <div className="w-2 h-2 rounded-full bg-destructive" /> Polluted Areas (Red)
               </h3>
               <span className="text-[10px] font-bold text-destructive bg-destructive/10 px-2 py-0.5 rounded-full">{pollutedCount}</span>
             </div>
             <div className="space-y-2">
-              {allSpots.filter(s => s.status === 'polluted' && (activeFilter === 'all' || s.category === activeFilter)).map(spot => (
-                <button key={spot.id} className="w-full p-3 rounded-2xl bg-white/50 hover:bg-white border border-transparent hover:border-destructive/20 text-left transition-all group">
+              {reports.filter(s => (activeFilter === 'all' || s.category === activeFilter)).map(report => (
+                <div key={report.id} className="w-full p-3 rounded-2xl bg-white/50 border border-transparent text-left transition-all">
                   <div className="flex justify-between items-start">
-                    <p className="font-bold text-sm leading-tight group-hover:text-destructive">{spot.title}</p>
+                    <p className="font-bold text-sm leading-tight text-destructive">{report.title}</p>
                     <AlertTriangle size={12} className="text-destructive" />
                   </div>
-                  <p className="text-[10px] text-muted-foreground line-clamp-1 mt-1">{spot.description}</p>
-                  {spot.severity && (
-                    <Badge variant="outline" className="mt-2 text-[8px] font-black uppercase border-destructive/30 text-destructive h-5">
-                      {spot.severity} Severity
+                  <p className="text-[10px] text-muted-foreground line-clamp-2 mt-1">{report.description}</p>
+                  <div className="flex gap-2 mt-2">
+                    <Badge variant="destructive" className="text-[8px] font-black uppercase h-5">
+                      {report.severity || 'High'}
                     </Badge>
-                  )}
-                </button>
+                    <Badge variant="outline" className="text-[8px] font-black uppercase h-5 text-muted-foreground border-muted">
+                      {report.pollutionType}
+                    </Badge>
+                  </div>
+                </div>
               ))}
             </div>
           </section>
         </div>
       </ScrollArea>
 
-      <div className="p-4 bg-primary/5 border-t border-primary/10 flex flex-col gap-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-[9px] font-black uppercase text-muted-foreground">National Overview</span>
-          <span className="text-[9px] font-black uppercase text-primary flex items-center gap-1"><Info size={10} /> Live Data</span>
+      <div className="p-4 bg-primary/5 border-t border-primary/10">
+        <div className="flex items-center justify-between px-1 mb-2">
+          <span className="text-[9px] font-black uppercase text-muted-foreground">Environmental Health Index</span>
+          <span className="text-[9px] font-black uppercase text-primary flex items-center gap-1"><Info size={10} /> Live Stats</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex-1 p-2 rounded-2xl bg-white/50 border border-white flex flex-col items-center">
-            <span className="text-[9px] font-black uppercase text-muted-foreground">Safe %</span>
-            <span className="text-xs font-bold text-primary">64%</span>
+            <span className="text-[9px] font-black uppercase text-muted-foreground">Safe Haven %</span>
+            <span className="text-xs font-bold text-primary">68%</span>
           </div>
           <div className="flex-1 p-2 rounded-2xl bg-white/50 border border-white flex flex-col items-center">
-            <span className="text-[9px] font-black uppercase text-muted-foreground">Alerts</span>
-            <span className="text-xs font-bold text-destructive">{pollutedCount} active</span>
+            <span className="text-[9px] font-black uppercase text-muted-foreground">Active Alerts</span>
+            <span className="text-xs font-bold text-destructive">{pollutedCount} Zones</span>
           </div>
         </div>
       </div>
