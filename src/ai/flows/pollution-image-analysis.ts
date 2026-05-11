@@ -1,9 +1,9 @@
 
 'use server';
 /**
- * @fileOverview A Genkit flow for analyzing pollution images in India.
+ * @fileOverview EcoLens AI: Pollution Image Analysis based on Indian Environmental Standards.
  *
- * - analyzePollutionImage - A function that handles the pollution image analysis process.
+ * - analyzePollutionImage - Analyzes environmental incidents using CPCB (Central Pollution Control Board) context.
  */
 
 import {ai} from '@/ai/genkit';
@@ -13,7 +13,7 @@ const PollutionImageAnalysisInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
-      "A photo of a pollution incident, as a data URI that must include a MIME type and use Base64 encoding."
+      "A photo of a pollution incident in India, as a data URI."
     ),
 });
 export type PollutionImageAnalysisInput = z.infer<
@@ -23,16 +23,16 @@ export type PollutionImageAnalysisInput = z.infer<
 const PollutionImageAnalysisOutputSchema = z.object({
   pollutionType: z
     .string()
-    .describe('The classified type of pollution (e.g., Plastic Waste, Oil Spill, Smog, Chemical Leak).'),
+    .describe('Specific classification (e.g., Stubble Burning Smoke, Yamuna Chemical Froth).'),
   severity: z
     .enum(['Low', 'Medium', 'High'])
-    .describe('The assessed severity of the pollution.'),
+    .describe('Assessed severity based on potential health impact.'),
   description: z
     .string()
-    .describe('A detailed description of the observed pollution.'),
+    .describe('Detailed visual analysis of the incident.'),
   remediationSuggestion: z
     .string()
-    .describe('A suggestion on how to address or mitigate this specific pollution based on Indian standards.'),
+    .describe('Suggested action aligned with Indian environmental guidelines (e.g., CPCB protocols).'),
 });
 export type PollutionImageAnalysisOutput = z.infer<
   typeof PollutionImageAnalysisOutputSchema
@@ -48,17 +48,16 @@ const pollutionImageAnalysisPrompt = ai.definePrompt({
   name: 'pollutionImageAnalysisPrompt',
   input: {schema: PollutionImageAnalysisInputSchema},
   output: {schema: PollutionImageAnalysisOutputSchema},
-  prompt: `You are an expert environmental intelligence AI specializing in India's environmental status (Air, Water, and Land quality).
+  prompt: `You are EcoLens AI, a specialized environmental intelligence agent for India.
   
-  Analyze the provided image for any environmental incidents or pollution.
+  Analyze the provided image for pollution or environmental degradation.
   
-  Your analysis should align with current Indian environmental guidelines (like those from the CPCB).
+  Identify the specific type of pollution common in the Indian context:
+  - Air: Smog, Construction Dust, Industrial Stack emissions, Stubble burning.
+  - Water: Industrial dye discharge, Plastic clogging, Sewage froth, Algal bloom.
+  - Land: Illegal dumping, Landfill fires, Topsoil erosion.
   
-  Provide:
-  1. Pollution Type: Be specific (e.g., "Ganga River Plastic Waste", "Industrial Smog").
-  2. Severity: Low, Medium, or High based on the impact on the local ecosystem.
-  3. Detailed Description: What exactly is visible?
-  4. Remediation Suggestion: What immediate steps can be taken by the citizen or local authorities?
+  Provide a severity assessment and a remediation suggestion that a local citizen or municipality could realistically implement following Indian standards.
 
   Image: {{media url=photoDataUri}}`,
 });

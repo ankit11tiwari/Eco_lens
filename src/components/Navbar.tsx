@@ -1,7 +1,7 @@
 
 "use client";
 
-import { ScanEye, Map as MapIcon, Globe, Users, Bell } from 'lucide-react';
+import { ScanEye, Map as MapIcon, Globe, Info, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function Navbar() {
@@ -12,8 +12,8 @@ export function Navbar() {
           <ScanEye size={22} className="animate-pulse" />
         </div>
         <div>
-          <h1 className="font-headline font-black text-2xl tracking-tighter text-primary leading-none">Ecolens AI</h1>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] leading-none mt-1">India Environmental Status</p>
+          <h1 className="font-headline font-black text-2xl tracking-tighter text-primary leading-none">EcoLens AI</h1>
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] leading-none mt-1">India Environmental Intelligence</p>
         </div>
       </div>
       
@@ -24,11 +24,11 @@ export function Navbar() {
         </Button>
         <Button variant="ghost" size="sm" className="rounded-xl gap-2 h-9 px-4 font-bold text-muted-foreground hover:bg-white/50">
           <Globe size={16} />
-          <span>Air & Water Quality</span>
+          <span>Quality Index</span>
         </Button>
         <Button variant="ghost" size="sm" className="rounded-xl gap-2 h-9 px-4 font-bold text-muted-foreground hover:bg-white/50">
-          <Users size={16} />
-          <span>Citizen Science</span>
+          <Info size={16} />
+          <span>Ground Research</span>
         </Button>
       </div>
 
