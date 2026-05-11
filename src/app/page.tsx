@@ -25,7 +25,7 @@ const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), {
   loading: () => (
     <div className="w-full h-full bg-background flex flex-col items-center justify-center gap-4">
       <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-[10px]">Syncing Satellite Data...</span>
+      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-[10px]">Scanning Satellite India...</span>
     </div>
   )
 });
@@ -37,6 +37,9 @@ const INDIAN_CITIES = [
   { name: "Chennai", coords: [13.0827, 80.2707] as [number, number] },
   { name: "Kolkata", coords: [22.5726, 88.3639] as [number, number] },
   { name: "Hyderabad", coords: [17.3850, 78.4867] as [number, number] },
+  { name: "Kanpur", coords: [26.4499, 80.3319] as [number, number] },
+  { name: "Guwahati", coords: [26.1445, 91.7362] as [number, number] },
+  { name: "Ahmedabad", coords: [23.0225, 72.5714] as [number, number] },
 ];
 
 export default function Home() {
@@ -56,24 +59,20 @@ export default function Home() {
           const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
           setMapCenter(coords);
           toast({
-            title: "Scanner Synced",
-            description: "Live view adjusted to your coordinates.",
+            title: "GPS Locked",
+            description: "Displaying quality data for your coordinates.",
           });
         },
         () => {
           toast({
-            title: "GPS Error",
-            description: "Could not retrieve your location.",
+            title: "GPS Unavailable",
+            description: "Using default regional coordinates.",
             variant: "destructive",
           });
         }
       );
     }
   }, [toast]);
-
-  useEffect(() => {
-    handleLocateMe();
-  }, [handleLocateMe]);
 
   useEffect(() => {
     const fetchAQI = async () => {
@@ -95,11 +94,11 @@ export default function Home() {
     try {
       addReport(data);
       toast({
-        title: "Report Transmitted",
-        description: "Your incident data is now live on the map.",
+        title: "Report Authenticated",
+        description: "Your incident is now live on the India quality map.",
       });
     } catch (error) {
-      toast({ title: "Transmission Failed", variant: "destructive" });
+      toast({ title: "Database Sync Error", variant: "destructive" });
     }
   };
 
@@ -137,7 +136,7 @@ export default function Home() {
               <MapPin className="w-7 h-7 text-primary" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2 backdrop-blur-xl bg-white/90 border-white/40">
+          <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2 backdrop-blur-xl bg-white/90 border-white/40 max-h-64 overflow-y-auto">
             {INDIAN_CITIES.map((city) => (
               <DropdownMenuItem 
                 key={city.name} 
@@ -180,7 +179,7 @@ export default function Home() {
           }}
         >
           <Plus className="w-7 h-7 stroke-[3px]" />
-          Log Pollution
+          Log Incident
         </Button>
       </div>
 

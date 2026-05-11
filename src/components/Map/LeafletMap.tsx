@@ -43,6 +43,12 @@ interface LeafletMapProps {
   filter: string;
 }
 
+// Restrict map to the Indian subcontinent roughly
+const INDIA_BOUNDS = L.latLngBounds(
+  L.latLng(6.5, 68.1), // Southwest
+  L.latLng(35.5, 97.4)  // Northeast
+);
+
 function ChangeView({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
@@ -70,7 +76,7 @@ export default function LeafletMap({ reports, natureSpots, center, onMapClick, f
   if (!isMounted) return (
     <div className="w-full h-full bg-background flex flex-col items-center justify-center gap-4">
       <div className="w-16 h-16 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-      <p className="font-headline font-bold text-primary animate-pulse tracking-tight">Ecolens Scanning Terrain...</p>
+      <p className="font-headline font-bold text-primary animate-pulse tracking-tight">Ecolens Scanning India...</p>
     </div>
   );
 
@@ -82,7 +88,10 @@ export default function LeafletMap({ reports, natureSpots, center, onMapClick, f
   return (
     <MapContainer 
       center={center} 
-      zoom={14} 
+      zoom={5} 
+      minZoom={4}
+      maxBounds={INDIA_BOUNDS}
+      maxBoundsViscosity={1.0}
       scrollWheelZoom={true} 
       className="w-full h-full grayscale-[0.2] contrast-[1.1]"
       zoomControl={false}
@@ -102,25 +111,39 @@ export default function LeafletMap({ reports, natureSpots, center, onMapClick, f
           icon={spot.status === 'safe' ? safeIcon! : pollutedIcon!}
         >
           <Popup className="custom-popup">
-            <div className="p-3 min-w-[240px]">
-              <div className={`flex items-center gap-2 font-bold mb-2 w-fit px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider ${
+            <div className="p-4 min-w-[280px]">
+              <div className={`flex items-center gap-2 font-bold mb-3 w-fit px-3 py-1 rounded-full text-[10px] uppercase tracking-wider ${
                 spot.status === 'safe' ? 'text-primary bg-primary/10' : 'text-destructive bg-destructive/10'
               }`}>
                 {spot.category === 'air' && <Wind size={12} />}
                 {spot.category === 'water' && <Droplets size={12} />}
                 {spot.category === 'land' && <Mountain size={12} />}
                 {spot.category === 'nature' && <TreePine size={12} />}
-                <span>{spot.status === 'safe' ? 'SAFE ZONE' : 'POLLUTED AREA'}</span>
+                <span>{spot.status === 'safe' ? 'SAFE HAVEN' : 'POLLUTION ALERT'}</span>
               </div>
-              <h3 className="font-headline font-bold text-base leading-tight text-foreground">{spot.title}</h3>
-              <p className="text-xs text-muted-foreground mt-2 line-clamp-3 leading-relaxed">{spot.description}</p>
               
-              <div className="mt-4 pt-4 border-t border-border flex justify-between items-center">
-                <span className="text-[9px] text-muted-foreground uppercase font-black tracking-widest">
-                  Status: <span className={spot.status === 'safe' ? 'text-primary' : 'text-destructive'}>{spot.status.toUpperCase()}</span>
+              <h3 className="font-headline font-black text-lg leading-tight text-foreground mb-1">{spot.title}</h3>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
+                Domain: <span className="text-foreground">{spot.category} Quality</span>
+              </p>
+              
+              <p className="text-xs text-muted-foreground leading-relaxed mb-4">{spot.description}</p>
+              
+              {spot.status === 'polluted' && (
+                <div className="bg-destructive/5 rounded-xl p-3 border border-destructive/10 mb-4">
+                  <p className="text-[9px] font-black uppercase text-destructive/70 mb-1 flex items-center gap-1">
+                    <Sparkles size={10} /> Remediation Suggestion
+                  </p>
+                  <p className="text-[10px] font-bold leading-tight">{spot.remediationSuggestion}</p>
+                </div>
+              )}
+              
+              <div className="pt-3 border-t border-border flex justify-between items-center">
+                <span className={`text-[10px] font-black uppercase tracking-widest ${spot.status === 'safe' ? 'text-primary' : 'text-destructive'}`}>
+                  {spot.status === 'safe' ? 'SECURE' : spot.severity + ' RISK'}
                 </span>
-                <button className="text-[10px] font-bold text-primary flex items-center gap-1 hover:underline">
-                  <Navigation size={10} /> Navigate
+                <button className="text-[10px] font-black text-primary flex items-center gap-1 hover:scale-105 transition-transform">
+                  <Navigation size={10} /> GROUND DATA
                 </button>
               </div>
             </div>
