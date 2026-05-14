@@ -33,13 +33,20 @@ const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), {
 const INDIAN_CITIES = [
   { name: "Delhi", coords: [28.6139, 77.2090] as [number, number] },
   { name: "Mumbai", coords: [19.0760, 72.8777] as [number, number] },
-  { name: "Bangalore", coords: [12.9716, 77.5946] as [number, number] },
+  { name: "Bengaluru", coords: [12.9716, 77.5946] as [number, number] },
   { name: "Chennai", coords: [13.0827, 80.2707] as [number, number] },
   { name: "Kolkata", coords: [22.5726, 88.3639] as [number, number] },
   { name: "Hyderabad", coords: [17.3850, 78.4867] as [number, number] },
-  { name: "Kanpur", coords: [26.4499, 80.3319] as [number, number] },
-  { name: "Guwahati", coords: [26.1445, 91.7362] as [number, number] },
   { name: "Ahmedabad", coords: [23.0225, 72.5714] as [number, number] },
+  { name: "Kanpur", coords: [26.4499, 80.3319] as [number, number] },
+  { name: "Visakhapatnam", coords: [17.6868, 83.2185] as [number, number] },
+  { name: "Gurugram", coords: [28.4595, 77.0266] as [number, number] },
+  { name: "Patna", coords: [25.5941, 85.1376] as [number, number] },
+  { name: "Indore", coords: [22.7196, 75.8577] as [number, number] },
+  { name: "Guwahati", coords: [26.1445, 91.7362] as [number, number] },
+  { name: "Shimla", coords: [31.1048, 77.1734] as [number, number] },
+  { name: "Kochi", coords: [9.9312, 76.2673] as [number, number] },
+  { name: "Srinagar", coords: [34.0837, 74.7973] as [number, number] },
 ];
 
 export default function Home() {
@@ -136,7 +143,7 @@ export default function Home() {
               <MapPin className="w-7 h-7 text-primary" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-2xl p-2 backdrop-blur-xl bg-white/90 border-white/40 max-h-64 overflow-y-auto">
+          <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 backdrop-blur-xl bg-white/90 border-white/40 max-h-64 overflow-y-auto">
             {INDIAN_CITIES.map((city) => (
               <DropdownMenuItem 
                 key={city.name} 
