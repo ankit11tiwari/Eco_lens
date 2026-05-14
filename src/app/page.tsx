@@ -8,7 +8,7 @@ import { Navbar } from '@/components/Navbar';
 import { ReportModal } from '@/components/Report/ReportModal';
 import { DiscoverSidebar } from '@/components/Sidebar/DiscoverSidebar';
 import { Button } from '@/components/ui/button';
-import { Plus, Target, Compass, Loader2, MapPin } from 'lucide-react';
+import { Plus, Target, Compass, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { fetchAirQuality, AirQualityData } from '@/services/air-quality';
@@ -19,7 +19,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Load map with SSR disabled to prevent hydration errors
 const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), { 
   ssr: false,
   loading: () => (
@@ -31,22 +30,24 @@ const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), {
 });
 
 const INDIAN_CITIES = [
-  { name: "Delhi", coords: [28.6139, 77.2090] as [number, number] },
   { name: "Mumbai", coords: [19.0760, 72.8777] as [number, number] },
+  { name: "Delhi", coords: [28.6139, 77.2090] as [number, number] },
   { name: "Bengaluru", coords: [12.9716, 77.5946] as [number, number] },
-  { name: "Chennai", coords: [13.0827, 80.2707] as [number, number] },
-  { name: "Kolkata", coords: [22.5726, 88.3639] as [number, number] },
   { name: "Hyderabad", coords: [17.3850, 78.4867] as [number, number] },
   { name: "Ahmedabad", coords: [23.0225, 72.5714] as [number, number] },
+  { name: "Chennai", coords: [13.0827, 80.2707] as [number, number] },
+  { name: "Kolkata", coords: [22.5726, 88.3639] as [number, number] },
+  { name: "Jaipur", coords: [26.9124, 75.7873] as [number, number] },
   { name: "Kanpur", coords: [26.4499, 80.3319] as [number, number] },
+  { name: "Patna", coords: [25.5941, 85.1376] as [number, number] },
+  { name: "Ludhiana", coords: [30.9010, 75.8573] as [number, number] },
   { name: "Visakhapatnam", coords: [17.6868, 83.2185] as [number, number] },
   { name: "Gurugram", coords: [28.4595, 77.0266] as [number, number] },
-  { name: "Patna", coords: [25.5941, 85.1376] as [number, number] },
   { name: "Indore", coords: [22.7196, 75.8577] as [number, number] },
   { name: "Guwahati", coords: [26.1445, 91.7362] as [number, number] },
-  { name: "Shimla", coords: [31.1048, 77.1734] as [number, number] },
-  { name: "Kochi", coords: [9.9312, 76.2673] as [number, number] },
   { name: "Srinagar", coords: [34.0837, 74.7973] as [number, number] },
+  { name: "Kochi", coords: [9.9312, 76.2673] as [number, number] },
+  { name: "Chandigarh", coords: [30.7333, 76.7794] as [number, number] },
 ];
 
 export default function Home() {
@@ -65,17 +66,10 @@ export default function Home() {
         (position) => {
           const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
           setMapCenter(coords);
-          toast({
-            title: "GPS Locked",
-            description: "Displaying quality data for your coordinates.",
-          });
+          toast({ title: "GPS Locked", description: "Displaying quality data for your coordinates." });
         },
         () => {
-          toast({
-            title: "GPS Unavailable",
-            description: "Using default regional coordinates.",
-            variant: "destructive",
-          });
+          toast({ title: "GPS Unavailable", description: "Using default regional coordinates.", variant: "destructive" });
         }
       );
     }
@@ -100,10 +94,7 @@ export default function Home() {
   const handleSuccess = async (data: any) => {
     try {
       addReport(data);
-      toast({
-        title: "Report Authenticated",
-        description: "Your incident is now live on the India quality map.",
-      });
+      toast({ title: "Report Authenticated", description: "Your incident is now live on the India quality map." });
     } catch (error) {
       toast({ title: "Database Sync Error", variant: "destructive" });
     }
@@ -135,11 +126,7 @@ export default function Home() {
       <div className="absolute bottom-8 right-8 z-[1001] flex flex-col gap-3">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button 
-              variant="secondary" 
-              size="icon" 
-              className="w-14 h-14 rounded-full shadow-2xl border border-white/40 bg-white/80 backdrop-blur-md hover:scale-110 transition-transform"
-            >
+            <Button variant="secondary" size="icon" className="w-14 h-14 rounded-full shadow-2xl border border-white/40 bg-white/80 backdrop-blur-md hover:scale-110 transition-transform">
               <MapPin className="w-7 h-7 text-primary" />
             </Button>
           </DropdownMenuTrigger>
@@ -159,21 +146,13 @@ export default function Home() {
         <Button 
           variant="secondary" 
           size="icon" 
-          className={cn(
-            "w-14 h-14 rounded-full shadow-2xl border border-white/40 backdrop-blur-md transition-all",
-            sidebarOpen ? "bg-primary text-white" : "bg-white/80 text-primary"
-          )}
+          className={cn("w-14 h-14 rounded-full shadow-2xl border border-white/40 backdrop-blur-md transition-all", sidebarOpen ? "bg-primary text-white" : "bg-white/80 text-primary")}
           onClick={() => setSidebarOpen(!sidebarOpen)}
         >
           <Compass className={cn("w-7 h-7 transition-transform duration-500", sidebarOpen && "rotate-180")} />
         </Button>
 
-        <Button 
-          variant="secondary" 
-          size="icon" 
-          className="w-14 h-14 rounded-full shadow-2xl border border-white/40 bg-white/80 backdrop-blur-md hover:scale-110 transition-transform"
-          onClick={handleLocateMe} 
-        >
+        <Button variant="secondary" size="icon" className="w-14 h-14 rounded-full shadow-2xl border border-white/40 bg-white/80 backdrop-blur-md hover:scale-110 transition-transform" onClick={handleLocateMe}>
           <Target className="w-7 h-7 text-primary" />
         </Button>
         
