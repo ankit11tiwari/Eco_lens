@@ -50,10 +50,16 @@ const INDIA_BOUNDS = L.latLngBounds(
   L.latLng(35.5, 97.4)  // Northeast
 );
 
-function ChangeView({ center }: { center: [number, number] }) {
+function MapController({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
-    map.setView(center, map.getZoom(), { animate: true });
+    if (center) {
+      // 10 is the zoom depth. This makes the map smoothly glide across India
+      map.flyTo(center, 10, {
+        animate: true,
+        duration: 1.5 
+      });
+    }
   }, [center, map]);
   return null;
 }
@@ -103,7 +109,7 @@ export default function LeafletMap({ reports, natureSpots, center, onMapClick, o
         url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png"
       />
       
-      <ChangeView center={center} />
+      <MapController center={center} />
       <MapClickHandler onClick={onMapClick} />
 
       {filteredSpots.map((spot) => (
