@@ -1,5 +1,5 @@
 
-'use client';
+'use server';
 
 /**
  * Service to fetch real-time localized environmental tracking from the Google Air Quality API.
@@ -12,9 +12,13 @@ export interface AirQualityData {
   status: string;
 }
 
-const API_KEY = "AIzaSyBXECSbgc6tdTLrbv3iAoYR1Q_7Lxw-nQ4";
+const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_AIR_QUALITY_API_KEY;
 
 export async function fetchAirQuality(lat: number, lng: number): Promise<AirQualityData> {
+  if (!API_KEY || API_KEY === 'fake-api-key') {
+    return getSimulatedAirQuality(lat, lng);
+  }
+
   const url = `https://airquality.googleapis.com/v1/currentConditions:lookup?key=${API_KEY}`;
   
   try {
