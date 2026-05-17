@@ -5,26 +5,26 @@
 
 @layer base {
   :root {
-    --background: 100 20% 91%;
+    --background: 100 20% 98%;
     --foreground: 120 10% 10%;
-    --card: 100 20% 95%;
+    --card: 100 20% 100%;
     --card-foreground: 120 10% 10%;
-    --popover: 100 20% 95%;
+    --popover: 100 20% 100%;
     --popover-foreground: 120 10% 10%;
-    --primary: 106 67% 45%;
+    --primary: 156 50% 30%;
     --primary-foreground: 100 20% 98%;
-    --secondary: 66 64% 59%;
-    --secondary-foreground: 120 10% 10%;
-    --muted: 100 10% 85%;
-    --muted-foreground: 120 5% 40%;
-    --accent: 66 64% 59%;
-    --accent-foreground: 120 10% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 106 30% 80%;
-    --input: 106 30% 80%;
-    --ring: 106 67% 45%;
-    --radius: 1.25rem;
+    --secondary: 106 30% 96%;
+    --secondary-foreground: 156 50% 20%;
+    --muted: 120 10% 94%;
+    --muted-foreground: 120 5% 45%;
+    --accent: 156 50% 90%;
+    --accent-foreground: 156 50% 20%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 120 5% 90%;
+    --input: 120 5% 90%;
+    --ring: 156 50% 30%;
+    --radius: 1rem;
   }
 }
 
@@ -33,7 +33,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased selection:bg-primary/30;
+    @apply bg-background text-foreground font-body antialiased;
   }
 }
 
@@ -50,7 +50,7 @@
 
 /* Custom Popup Styling */
 .custom-popup .leaflet-popup-content-wrapper {
-  @apply rounded-3xl bg-white/90 backdrop-blur-xl border border-white/50 shadow-2xl p-0 overflow-hidden;
+  @apply rounded-3xl bg-white/95 backdrop-blur-xl border border-white/50 shadow-2xl p-0 overflow-hidden;
 }
 
 .custom-popup .leaflet-popup-content {
@@ -59,7 +59,7 @@
 }
 
 .custom-popup .leaflet-popup-tip {
-  @apply bg-white/90 backdrop-blur-xl;
+  @apply bg-white/95 backdrop-blur-xl shadow-none;
 }
 
 .custom-div-icon {
@@ -67,18 +67,22 @@
   border: none !important;
 }
 
-/* Smooth Transitions */
-.leaflet-fade-anim .leaflet-tile,.leaflet-zoom-anim .leaflet-zoom-animated {
-  will-change: transform;
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
-/* Animations */
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.4s ease-out forwards;
 }
