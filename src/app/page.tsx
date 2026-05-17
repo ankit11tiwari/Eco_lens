@@ -13,8 +13,7 @@ import {
   Camera, 
   Layers, 
   Target, 
-  MapPin,
-  Wind
+  MapPin
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -32,7 +31,7 @@ const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), {
   loading: () => (
     <div className="w-full h-full bg-background flex flex-col items-center justify-center gap-4">
       <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-[10px]">Scanning Satellite India...</span>
+      <span className="font-headline font-bold text-primary/70 animate-pulse uppercase tracking-widest text-[10px]">Scanning Grid...</span>
     </div>
   )
 });
@@ -46,11 +45,12 @@ const MAJOR_CITIES = [
   { name: "Chennai", coords: [13.0827, 80.2707] as [number, number] },
   { name: "Kolkata", coords: [22.5726, 88.3639] as [number, number] },
   { name: "Kanpur", coords: [26.4499, 80.3319] as [number, number] },
-  { name: "Ludhiana", coords: [30.9010, 75.8573] as [number, number] },
   { name: "Visakhapatnam", coords: [17.6868, 83.2185] as [number, number] },
   { name: "Srinagar", coords: [34.0837, 74.7973] as [number, number] },
-  { name: "Kochi", coords: [9.9312, 76.2673] as [number, number] },
+  { name: "Patna", coords: [25.5941, 85.1376] as [number, number] },
+  { name: "Ludhiana", coords: [30.9010, 75.8573] as [number, number] },
   { name: "Guwahati", coords: [26.1445, 91.7362] as [number, number] },
+  { name: "Kochi", coords: [9.9312, 76.2673] as [number, number] },
 ];
 
 export default function Home() {
@@ -96,7 +96,7 @@ export default function Home() {
 
   const handleSuccess = (data: any) => {
     addReport(data);
-    toast({ title: "Report Authenticated", description: "Your incident is now live on the India quality map." });
+    toast({ title: "Incident Logged", description: "Your AI-verified alert is now live on the India map." });
   };
 
   const allSpots = useMemo(() => [...reports, ...natureSpots], [reports, natureSpots]);
@@ -181,11 +181,11 @@ export default function Home() {
                   <h3 className="text-lg font-black text-foreground mt-2">{selectedSpot.title}</h3>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Severity</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Live Index</p>
                   <p className={cn(
                     "text-xl font-black",
                     selectedSpot.status === 'safe' ? "text-emerald-600" : "text-destructive"
-                  )}>{selectedSpot.severity || (selectedSpot.status === 'safe' ? 'Good' : 'High')}</p>
+                  )}>{selectedSpot.aqi || (selectedSpot.status === 'safe' ? 'Good' : 'Poor')}</p>
                 </div>
               </div>
 
@@ -222,7 +222,7 @@ export default function Home() {
               {/* Local AI Intelligence Panel */}
               <div className="bg-[#2d6a4f]/5 border border-[#2d6a4f]/10 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Grid Intelligence</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Local Grid Intelligence</span>
                   {aqiData ? (
                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/50 border border-white/80 shadow-sm">
                       <div className={cn("w-1.5 h-1.5 rounded-full", aqiData.aqi < 100 ? "bg-emerald-500" : "bg-rose-500")} />
@@ -275,7 +275,7 @@ export default function Home() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-white p-3 rounded-xl border border-border/50 text-center shadow-sm">
                     <p className="text-[9px] font-black text-muted-foreground uppercase tracking-tighter">Safe Zones %</p>
-                    <p className="text-2xl font-black text-emerald-600 mt-0.5">68%</p>
+                    <p className="text-2xl font-black text-emerald-600 mt-0.5">64%</p>
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-border/50 text-center shadow-sm">
                     <p className="text-[9px] font-black text-muted-foreground uppercase tracking-tighter">Alerts Active</p>

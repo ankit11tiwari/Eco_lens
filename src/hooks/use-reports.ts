@@ -17,7 +17,7 @@ export interface BaseSpot {
   status: EnvironmentalStatus;
   title: string;
   description: string;
-  severity?: 'Low' | 'Medium' | 'High';
+  severity?: 'Low' | 'Medium' | 'High' | 'Severe';
   remediationSuggestion?: string;
   imageUrl?: string;
   pollutionType?: string;
@@ -43,33 +43,34 @@ export function useReports() {
         ...doc.data()
       })) as Report[];
       
-      // 2. Comprehensive Ground-Level Research Baseline (Consolidated from User Data)
+      // 2. Comprehensive Ground-Level Research Baseline
       const researchData: Report[] = [
-        // Severe/Poor Air Quality Zones
-        { id: 'c1', lat: 28.6139, lng: 77.2090, type: 'pollution', category: 'air', status: 'polluted', title: 'Delhi', description: 'Severe air quality (AQI 350+). Yamuna Ammonia crisis & Ghazipur Landfill overload.', severity: 'High', aqi: 350, pollutionType: 'Industrial/Landfill', remediationSuggestion: 'Ammonia treatment & immediate landfill mining.' },
-        { id: 'c2', lat: 28.6692, lng: 77.4538, type: 'pollution', category: 'air', status: 'polluted', title: 'Ghaziabad, UP', description: 'Very poor industrial smoke & construction dust clusters.', severity: 'High', aqi: 290, pollutionType: 'Dust/Smoke', remediationSuggestion: 'Electrostatic precipitators for factories.' },
-        { id: 'c3', lat: 28.4595, lng: 77.0266, type: 'pollution', category: 'air', status: 'polluted', title: 'Gurugram, HR', description: 'Very poor construction dust & groundwater depletion.', severity: 'High', aqi: 280, pollutionType: 'Construction', remediationSuggestion: 'Dust suppression & rainwater harvesting.' },
-        { id: 'c4', lat: 26.4499, lng: 80.3319, type: 'pollution', category: 'water', status: 'polluted', title: 'Kanpur, UP', description: 'Ganga Chromium toxicity & tannery waste discharge.', severity: 'High', aqi: 210, pollutionType: 'Chromium', remediationSuggestion: 'Centralized tannery effluent treatment.' },
-        { id: 'c5', lat: 25.5941, lng: 85.1376, type: 'pollution', category: 'water', status: 'polluted', title: 'Patna, BR', description: 'Arsenic contamination & open river-bank dumping.', severity: 'High', aqi: 190, pollutionType: 'Arsenic', remediationSuggestion: 'Community filtration & waste segregation.' },
-        { id: 'c6', lat: 19.0760, lng: 72.8777, type: 'pollution', category: 'water', status: 'polluted', title: 'Mumbai, MH', description: 'Marine sewage discharge & landfill pressure.', severity: 'Medium', aqi: 160, pollutionType: 'Marine Sewage', remediationSuggestion: 'Upgrade sewage outfalls.' },
-        { id: 'c7', lat: 17.3850, lng: 78.4867, type: 'pollution', category: 'water', status: 'polluted', title: 'Hyderabad, TS', description: 'Musi river waste & pharma contamination.', severity: 'Medium', aqi: 145, pollutionType: 'Pharma Waste', remediationSuggestion: 'Dedicated effluent treatment.' },
-        { id: 'c8', lat: 13.0827, lng: 80.2707, type: 'pollution', category: 'water', status: 'polluted', title: 'Chennai, TN', description: 'Adyar river toxicity & beach plastic accumulation.', severity: 'Medium', aqi: 130, pollutionType: 'River Toxicity', remediationSuggestion: 'Coastal cleanup & river dredging.' },
-        { id: 'c9', lat: 23.0225, lng: 72.5714, type: 'pollution', category: 'water', status: 'polluted', title: 'Ahmedabad, GJ', description: 'Sabarmati toxicity & chemical waste issues.', severity: 'Medium', aqi: 140, pollutionType: 'Chemical Waste', remediationSuggestion: 'Zero Liquid Discharge norms.' },
-        { id: 'c10', lat: 30.9010, lng: 75.8573, type: 'pollution', category: 'water', status: 'polluted', title: 'Ludhiana, PB', description: 'Textile dyeing effluents & agricultural waste.', severity: 'High', aqi: 230, pollutionType: 'Dyeing Waste', remediationSuggestion: 'CETP for textile clusters.' },
-        { id: 'c11', lat: 21.2514, lng: 81.6296, type: 'pollution', category: 'land', status: 'polluted', title: 'Raipur, CT', description: 'Mining runoff & industrial slag dumps.', severity: 'High', aqi: 180, pollutionType: 'Slag/Runoff', remediationSuggestion: 'Stabilization of slag heaps.' },
-        { id: 'c12', lat: 25.3176, lng: 82.9739, type: 'pollution', category: 'water', status: 'polluted', title: 'Varanasi, UP', description: 'Ganga microplastics & religious waste.', severity: 'High', aqi: 170, pollutionType: 'Religious Waste', remediationSuggestion: 'Eco-friendly disposal zones.' }
+        { id: 'city-1', lat: 28.6139, lng: 77.2090, type: 'pollution', category: 'air', status: 'polluted', title: 'New Delhi', description: 'Severe air quality. Yamuna Ammonia & Ghazipur Landfill Crisis.', severity: 'Severe', aqi: 350, pollutionType: 'Air/Water', remediationSuggestion: 'Ammonia treatment & immediate landfill mining.' },
+        { id: 'city-2', lat: 19.0760, lng: 72.8777, type: 'pollution', category: 'water', status: 'polluted', title: 'Mumbai', description: 'Moderate pollution. Marine Sewage & Landfill Pressure.', severity: 'Medium', aqi: 160, pollutionType: 'Marine Sewage', remediationSuggestion: 'Upgrade sewage outfalls.' },
+        { id: 'city-3', lat: 17.3850, lng: 78.4867, type: 'pollution', category: 'water', status: 'polluted', title: 'Hyderabad', description: 'Moderate pollution. Musi River Waste & Pharma Contamination.', severity: 'Medium', aqi: 145, pollutionType: 'Pharma Waste', remediationSuggestion: 'Dedicated effluent treatment.' },
+        { id: 'city-4', lat: 23.0225, lng: 72.5714, type: 'pollution', category: 'water', status: 'polluted', title: 'Ahmedabad', description: 'Moderate pollution. Sabarmati Toxicity & Chemical Waste.', severity: 'Medium', aqi: 140, pollutionType: 'Chemical Waste', remediationSuggestion: 'Zero Liquid Discharge norms.' },
+        { id: 'city-5', lat: 13.0827, lng: 80.2707, type: 'pollution', category: 'water', status: 'polluted', title: 'Chennai', description: 'Moderate pollution. Adyar Toxicity & Beach Plastic.', severity: 'Medium', aqi: 130, pollutionType: 'River Toxicity', remediationSuggestion: 'Coastal cleanup & river dredging.' },
+        { id: 'city-6', lat: 22.5726, lng: 88.3639, type: 'pollution', category: 'water', status: 'polluted', title: 'Kolkata', description: 'Moderate pollution. Hooghly Heavy Metals & Plastic Clogging.', severity: 'Medium', aqi: 155, pollutionType: 'Heavy Metals', remediationSuggestion: 'Industrial effluent monitoring.' },
+        { id: 'city-7', lat: 26.4499, lng: 80.3319, type: 'pollution', category: 'water', status: 'polluted', title: 'Kanpur', description: 'Poor quality. Ganga Chromium & Tannery Waste.', severity: 'High', aqi: 210, pollutionType: 'Chromium', remediationSuggestion: 'Centralized tannery effluent treatment.' },
+        { id: 'city-8', lat: 25.5941, lng: 85.1376, type: 'pollution', category: 'water', status: 'polluted', title: 'Patna', description: 'Poor quality. Arsenic Contamination & Open Dumping.', severity: 'High', aqi: 190, pollutionType: 'Arsenic', remediationSuggestion: 'Community filtration & waste segregation.' },
+        { id: 'city-9', lat: 28.6692, lng: 77.4538, type: 'pollution', category: 'air', status: 'polluted', title: 'Ghaziabad', description: 'Very Poor quality. Industrial Smoke & Landfill.', severity: 'High', aqi: 290, pollutionType: 'Industrial Smoke', remediationSuggestion: 'Electrostatic precipitators for factories.' },
+        { id: 'city-10', lat: 30.9010, lng: 75.8573, type: 'pollution', category: 'water', status: 'polluted', title: 'Ludhiana', description: 'Poor quality. Textile Dyeing & Agricultural Waste.', severity: 'High', aqi: 230, pollutionType: 'Dyeing Waste', remediationSuggestion: 'CETP for textile clusters.' },
+        { id: 'city-11', lat: 28.4595, lng: 77.0266, type: 'pollution', category: 'air', status: 'polluted', title: 'Gurugram', description: 'Very Poor quality. Groundwater Depletion & Construction Dust.', severity: 'High', aqi: 280, pollutionType: 'Dust', remediationSuggestion: 'Dust suppression & rainwater harvesting.' },
+        { id: 'city-12', lat: 25.3176, lng: 82.9739, type: 'pollution', category: 'water', status: 'polluted', title: 'Varanasi', description: 'Poor quality. Ganga Microplastics & Religious Waste.', severity: 'High', aqi: 170, pollutionType: 'Religious Waste', remediationSuggestion: 'Eco-friendly disposal zones.' },
+        { id: 'city-13', lat: 21.2514, lng: 81.6296, type: 'pollution', category: 'land', status: 'polluted', title: 'Raipur', description: 'Poor quality. Mining Runoff & Industrial Slag.', severity: 'High', aqi: 180, pollutionType: 'Mining Runoff', remediationSuggestion: 'Stabilization of slag heaps.' },
+        { id: 'city-14', lat: 23.7957, lng: 86.4304, type: 'pollution', category: 'air', status: 'polluted', title: 'Dhanbad', description: 'Poor quality. Coal Dust & Mining Overburden.', severity: 'High', aqi: 220, pollutionType: 'Coal Dust', remediationSuggestion: 'Dust suppression in mining areas.' },
+        { id: 'city-15', lat: 24.7914, lng: 85.0002, type: 'pollution', category: 'water', status: 'polluted', title: 'Gaya', description: 'Poor quality. Phalgu River Silt & Religious Waste.', severity: 'High', aqi: 185, pollutionType: 'River Silt', remediationSuggestion: 'Dredging & sewage treatment.' }
       ];
 
       const natureData: BaseSpot[] = [
-        // Satisfactory/Good Status Havens
-        { id: 's1', lat: 12.9716, lng: 77.5946, type: 'nature', category: 'nature', status: 'safe', title: 'Bengaluru, KA', description: 'Satisfactory; High-density canopy baseline zone.', aqi: 75 },
-        { id: 's2', lat: 9.9312, lng: 76.2673, type: 'nature', category: 'water', status: 'safe', title: 'Kochi, KL', description: 'Good status; Proactive backwater management.', aqi: 45 },
-        { id: 's3', lat: 22.7196, lng: 75.8577, type: 'nature', category: 'land', status: 'safe', title: 'Indore, MP', description: 'Cleanest city; Excellent managed waste systems.', aqi: 65 },
-        { id: 's4', lat: 30.7333, lng: 76.7794, type: 'nature', category: 'nature', status: 'safe', title: 'Chandigarh, CH', description: 'Best-managed urban green zone in India.', aqi: 55 },
-        { id: 's5', lat: 34.0837, lng: 74.7973, type: 'nature', category: 'nature', status: 'safe', title: 'Srinagar, JK', description: 'Dal Lake conservation efforts in progress.', aqi: 50 },
-        { id: 's6', lat: 12.9141, lng: 74.8560, type: 'nature', category: 'nature', status: 'safe', title: 'Mangaluru, KA', description: 'Good marine plastic management.', aqi: 40 },
-        { id: 's7', lat: 30.3165, lng: 78.0322, type: 'nature', category: 'nature', status: 'safe', title: 'Dehradun, UK', description: 'Satisfactory construction waste management.', aqi: 60 },
-        { id: 's8', lat: 28.5931, lng: 77.2197, type: 'nature', category: 'nature', status: 'safe', title: 'Lodhi Garden', description: 'Urban lung of Delhi; active monitoring.', aqi: 120 }
+        { id: 'safe-1', lat: 12.9716, lng: 77.5946, type: 'nature', category: 'nature', status: 'safe', title: 'Bengaluru', description: 'Satisfactory. High-density canopy baseline zone.', aqi: 75 },
+        { id: 'safe-2', lat: 9.9312, lng: 76.2673, type: 'nature', category: 'water', status: 'safe', title: 'Kochi', description: 'Good. Proactive backwater management.', aqi: 45 },
+        { id: 'safe-3', lat: 22.7196, lng: 75.8577, type: 'nature', category: 'land', status: 'safe', title: 'Indore', description: 'Cleanest city. Excellent managed waste systems.', aqi: 65 },
+        { id: 'safe-4', lat: 30.7333, lng: 76.7794, type: 'nature', category: 'nature', status: 'safe', title: 'Chandigarh', description: 'Best-managed urban green zone in India.', aqi: 55 },
+        { id: 'safe-5', lat: 34.0837, lng: 74.7973, type: 'nature', category: 'nature', status: 'safe', title: 'Srinagar', description: 'Satisfactory. Dal Lake conservation efforts.', aqi: 50 },
+        { id: 'safe-6', lat: 30.3165, lng: 78.0322, type: 'nature', category: 'nature', status: 'safe', title: 'Dehradun', description: 'Satisfactory construction waste management.', aqi: 60 },
+        { id: 'safe-7', lat: 12.9141, lng: 74.8560, type: 'nature', category: 'nature', status: 'safe', title: 'Mangaluru', description: 'Good marine plastic management.', aqi: 40 },
+        { id: 'safe-8', lat: 24.5854, lng: 73.7125, type: 'nature', category: 'nature', status: 'safe', title: 'Udaipur', description: 'Satisfactory lake eutrophication management.', aqi: 70 }
       ];
 
       setReports([...researchData, ...userReportList]);
@@ -85,8 +86,6 @@ export function useReports() {
       ...reportData,
       createdAt: serverTimestamp(),
       status: 'polluted'
-    }).catch(err => {
-      console.error("Firestore Save Error:", err);
     });
   };
 
