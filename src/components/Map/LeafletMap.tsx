@@ -44,17 +44,15 @@ interface LeafletMapProps {
   filter: string;
 }
 
-// Restrict map to the Indian subcontinent roughly
 const INDIA_BOUNDS = L.latLngBounds(
-  L.latLng(6.5, 68.1), // Southwest
-  L.latLng(35.5, 97.4)  // Northeast
+  L.latLng(6.5, 68.1),
+  L.latLng(35.5, 97.4)
 );
 
 function MapController({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
     if (center) {
-      // 10 is the zoom depth. This makes the map smoothly glide across India
       map.flyTo(center, 10, {
         animate: true,
         duration: 1.5 
