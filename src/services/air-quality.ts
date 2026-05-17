@@ -55,9 +55,6 @@ export async function fetchAirQuality(lat: number, lng: number): Promise<AirQual
   }
 }
 
-/**
- * Geographically-aware simulation of Indian air quality trends as fallback.
- */
 function getSimulatedAirQuality(lat: number, lng: number): AirQualityData {
   const isIndoGangetic = lat > 23 && lat < 31 && lng > 74 && lng < 88;
   const isHimalayan = lat > 30;

@@ -53,6 +53,7 @@ function MapController({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
     if (center) {
+      // Smoothly glide to the new center with a duration of 1.5s
       map.flyTo(center, 10, {
         animate: true,
         duration: 1.5 
