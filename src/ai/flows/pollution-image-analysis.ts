@@ -1,9 +1,9 @@
 
 'use server';
 /**
- * @fileOverview EcoLens AI: Pollution Image Analysis based on Indian Environmental Standards.
+ * @fileOverview EcoLens AI: Pollution Image Analysis using Gemini 1.5 Flash.
  *
- * - analyzePollutionImage - Analyzes environmental incidents using CPCB (Central Pollution Control Board) context.
+ * - analyzePollutionImage - Analyzes environmental incidents and returns structured JSON diagnostics.
  */
 
 import {ai} from '@/ai/genkit';
@@ -13,7 +13,7 @@ const PollutionImageAnalysisInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
-      "A photo of a pollution incident in India, as a data URI."
+      "A photo of a pollution incident, as a data URI that must include a MIME type and use Base64 encoding."
     ),
 });
 export type PollutionImageAnalysisInput = z.infer<
@@ -22,17 +22,20 @@ export type PollutionImageAnalysisInput = z.infer<
 
 const PollutionImageAnalysisOutputSchema = z.object({
   pollutionType: z
-    .string()
-    .describe('Specific classification (e.g., Stubble Burning Smoke, Yamuna Chemical Froth).'),
+    .enum(['air', 'water', 'land'])
+    .describe('The primary domain of the identified pollution.'),
   severity: z
-    .enum(['Low', 'Medium', 'High'])
-    .describe('Assessed severity based on potential health impact.'),
-  description: z
+    .enum(['Low', 'Medium', 'High', 'Severe'])
+    .describe('The assessed severity of the incident.'),
+  detectedMaterials: z
+    .array(z.string())
+    .describe('List of specific pollutants or materials detected (e.g., plastic bottles, industrial sludge).'),
+  summary: z
     .string()
-    .describe('Detailed visual analysis of the incident.'),
-  remediationSuggestion: z
+    .describe('A short 2-sentence description of what is seen on the ground.'),
+  remediation: z
     .string()
-    .describe('Suggested action aligned with Indian environmental guidelines (e.g., CPCB protocols).'),
+    .describe('Immediate recommended actionable step for local citizens or authorities.'),
 });
 export type PollutionImageAnalysisOutput = z.infer<
   typeof PollutionImageAnalysisOutputSchema
@@ -48,18 +51,12 @@ const pollutionImageAnalysisPrompt = ai.definePrompt({
   name: 'pollutionImageAnalysisPrompt',
   input: {schema: PollutionImageAnalysisInputSchema},
   output: {schema: PollutionImageAnalysisOutputSchema},
-  prompt: `You are EcoLens AI, a specialized environmental intelligence agent for India.
+  prompt: `You are an expert environmental intelligence agent.
   
-  Analyze the provided image for pollution or environmental degradation.
-  
-  Identify the specific type of pollution common in the Indian context:
-  - Air: Smog, Construction Dust, Industrial Stack emissions, Stubble burning.
-  - Water: Industrial dye discharge, Plastic clogging, Sewage froth, Algal bloom.
-  - Land: Illegal dumping, Landfill fires, Topsoil erosion.
-  
-  Provide a severity assessment and a remediation suggestion that a local citizen or municipality could realistically implement following Indian standards.
+Analyze this image for environmental pollution. Identify the type, severity, and specific materials involved.
+Provide a clear summary and a remediation suggestion aligned with environmental safety protocols.
 
-  Image: {{media url=photoDataUri}}`,
+Image: {{media url=photoDataUri}}`,
 });
 
 const pollutionImageAnalysisFlow = ai.defineFlow(

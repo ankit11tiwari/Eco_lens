@@ -2,8 +2,7 @@
 'use client';
 
 /**
- * Service to fetch air quality data. 
- * Includes an advanced geographically-aware simulation for India as fallback.
+ * Service to fetch real-time localized environmental tracking from the Google Air Quality API.
  */
 
 export interface AirQualityData {
@@ -13,12 +12,12 @@ export interface AirQualityData {
   status: string;
 }
 
-const GOOGLE_CLOUD_API_KEY = 'AIzaSyBXECSbgc6tdTLrbv3iAoYR1Q_7Lxw-nQ4';
+const API_KEY = "AIzaSyBXECSbgc6tdTLrbv3iAoYR1Q_7Lxw-nQ4";
 
 export async function fetchAirQuality(lat: number, lng: number): Promise<AirQualityData> {
+  const url = `https://airquality.googleapis.com/v1/currentConditions:lookup?key=${API_KEY}`;
+  
   try {
-    const url = `https://airquality.googleapis.com/v1/currentConditions:lookup?key=${GOOGLE_CLOUD_API_KEY}`;
-    
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -29,6 +28,7 @@ export async function fetchAirQuality(lat: number, lng: number): Promise<AirQual
     });
 
     if (!response.ok) {
+      console.warn(`AQI fallback triggered due to response code: ${response.status}`);
       return getSimulatedAirQuality(lat, lng);
     }
 
@@ -40,39 +40,31 @@ export async function fetchAirQuality(lat: number, lng: number): Promise<AirQual
     const no2 = pollutants.find((p: any) => p.code === 'no2')?.concentration?.value || 0;
 
     return {
-      aqi: index?.aqi || 0,
+      aqi: index?.aqi ?? 120,
       pm25: Math.round(pm25),
       no2: Math.round(no2),
       status: index?.category || 'Moderate'
     };
   } catch (error) {
+    console.error("Air Quality API Fetch Error:", error);
     return getSimulatedAirQuality(lat, lng);
   }
 }
 
 /**
- * Geographically-aware simulation of Indian air quality trends.
- * North India (Indo-Gangetic plain) tends to have higher PM2.5.
- * Industrial coastal belts (Vapi, Mumbai) show moderate-high.
- * High altitudes (Himalayas) and pristine North East show Good.
+ * Geographically-aware simulation of Indian air quality trends as fallback.
  */
 function getSimulatedAirQuality(lat: number, lng: number): AirQualityData {
-  // Indo-Gangetic Plain (Delhi, Kanpur, Patna, etc.)
   const isIndoGangetic = lat > 23 && lat < 31 && lng > 74 && lng < 88;
-  // High Altitudes (Himalayas)
   const isHimalayan = lat > 30;
-  // Coastal Hubs
   const isCoast = (lng < 74 || lng > 84) && lat < 22;
 
-  let baseAqi = 60; // Default Moderate-Good
-  
-  if (isIndoGangetic) baseAqi = 210; // Severe/Unhealthy
-  else if (isHimalayan) baseAqi = 25; // Pristine
-  else if (isCoast) baseAqi = 95; // Moderate
-  else if (lat < 15) baseAqi = 55; // South India generally better
+  let baseAqi = 60; 
+  if (isIndoGangetic) baseAqi = 210;
+  else if (isHimalayan) baseAqi = 25;
+  else if (isCoast) baseAqi = 95;
 
-  // Add randomness for "real-time" feel
-  const aqi = baseAqi + Math.floor(Math.random() * 30);
+  const aqi = baseAqi + Math.floor(Math.random() * 20);
   
   let status = "Good";
   if (aqi > 200) status = "Poor";

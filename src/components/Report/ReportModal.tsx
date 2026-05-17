@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { analyzePollutionImage } from '@/ai/flows/pollution-image-analysis';
+import { analyzePollutionImage, type PollutionImageAnalysisOutput } from '@/ai/flows/pollution-image-analysis';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 import { storage } from '@/services/firebase';
-import { Camera, Loader2, Sparkles, Send, Wind, Droplets, Mountain, AlertCircle } from 'lucide-react';
+import { Camera, Loader2, Sparkles, Send, Wind, Droplets, Mountain, AlertCircle, Package } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { EnvironmentalCategory } from '@/hooks/use-reports';
 import { cn } from '@/lib/utils';
@@ -29,7 +29,7 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
   const [loading, setLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [category, setCategory] = useState<EnvironmentalCategory>('air');
-  const [aiResult, setAiResult] = useState<any>(null);
+  const [aiResult, setAiResult] = useState<PollutionImageAnalysisOutput | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const { toast } = useToast();
@@ -51,14 +51,9 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
     try {
       const result = await analyzePollutionImage({ photoDataUri: dataUri });
       setAiResult(result);
-      setDescription(result.description);
+      setDescription(result.summary);
       setTitle(`${result.pollutionType.toUpperCase()} ALERT`);
-      
-      const type = result.pollutionType.toLowerCase();
-      if (type.includes('air') || type.includes('smog') || type.includes('smoke')) setCategory('air');
-      else if (type.includes('water') || type.includes('river') || type.includes('lake') || type.includes('oil')) setCategory('water');
-      else setCategory('land');
-      
+      setCategory(result.pollutionType as EnvironmentalCategory);
     } catch (error) {
       toast({ title: "Analysis Failed", variant: "destructive" });
     } finally {
@@ -79,7 +74,8 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
         description,
         pollutionType: aiResult?.pollutionType || 'Unknown',
         severity: aiResult?.severity || 'Medium',
-        remediationSuggestion: aiResult?.remediationSuggestion || '',
+        remediationSuggestion: aiResult?.remediation || '',
+        detectedMaterials: aiResult?.detectedMaterials || [],
         imageUrl,
         lat,
         lng,
@@ -111,7 +107,7 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl font-black text-primary">Log Environmental Incident</DialogTitle>
           <DialogDescription className="text-xs uppercase font-bold tracking-widest text-muted-foreground">
-            Citizen data for India's environmental status report
+            AI-Verified Citizen Ground Intelligence
           </DialogDescription>
         </DialogHeader>
 
@@ -134,7 +130,7 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
                 {analyzing && (
                   <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white backdrop-blur-sm">
                     <Loader2 className="animate-spin mb-2" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Gemini Vision Scanning...</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest">Gemini 1.5 Flash Scanning...</span>
                   </div>
                 )}
               </div>
@@ -146,21 +142,31 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
                       <Sparkles className="w-4 h-4 text-secondary" />
                       <span className="text-[10px] font-black uppercase text-secondary-foreground/70">AI Diagnostics</span>
                     </div>
-                    <Badge variant={aiResult.severity === 'High' ? 'destructive' : 'secondary'} className="uppercase text-[9px] font-black">
+                    <Badge variant={aiResult.severity === 'Severe' || aiResult.severity === 'High' ? 'destructive' : 'secondary'} className="uppercase text-[9px] font-black">
                       {aiResult.severity} Severity
                     </Badge>
                   </div>
                   
                   <div className="space-y-2">
-                    <p className="text-sm font-bold leading-tight">{aiResult.pollutionType}</p>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed italic">"{aiResult.description}"</p>
+                    <p className="text-sm font-bold leading-tight capitalize">{aiResult.pollutionType} Analysis</p>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed italic">"{aiResult.summary}"</p>
                   </div>
 
+                  {aiResult.detectedMaterials && aiResult.detectedMaterials.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {aiResult.detectedMaterials.map((mat, i) => (
+                        <Badge key={i} variant="outline" className="text-[8px] font-bold border-secondary/30 bg-white/50">
+                          <Package className="w-2 h-2 mr-1" /> {mat}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="pt-2 border-t border-secondary/20">
-                    <p className="text-[9px] font-black uppercase text-secondary-foreground/50 mb-1">Recommended Remediation</p>
+                    <p className="text-[9px] font-black uppercase text-secondary-foreground/50 mb-1">AI Remediation Plan</p>
                     <div className="flex items-start gap-2 p-2 bg-white/50 rounded-xl">
                       <AlertCircle className="w-3 h-3 text-secondary mt-0.5" />
-                      <p className="text-[10px] font-bold leading-tight">{aiResult.remediationSuggestion}</p>
+                      <p className="text-[10px] font-bold leading-tight">{aiResult.remediation}</p>
                     </div>
                   </div>
                 </div>
