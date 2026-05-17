@@ -2,8 +2,7 @@
 'use server';
 /**
  * @fileOverview EcoLens AI: Pollution Image Analysis using Gemini 1.5 Flash.
- *
- * - analyzePollutionImage - Analyzes environmental incidents and returns structured JSON diagnostics.
+ * Returns strictly structured JSON based on user requirements.
  */
 
 import {ai} from '@/ai/genkit';
@@ -52,7 +51,7 @@ const pollutionImageAnalysisPrompt = ai.definePrompt({
   input: {schema: PollutionImageAnalysisInputSchema},
   output: {schema: PollutionImageAnalysisOutputSchema},
   prompt: `Analyze this image for environmental pollution. Act as an environmental expert.
-Analyze the provided image and return your findings as a JSON object.
+Analyze the provided image and return your findings strictly as a JSON object.
 
 Include:
 - pollutionType: 'air', 'water', or 'land'
