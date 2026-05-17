@@ -51,10 +51,15 @@ const pollutionImageAnalysisPrompt = ai.definePrompt({
   name: 'pollutionImageAnalysisPrompt',
   input: {schema: PollutionImageAnalysisInputSchema},
   output: {schema: PollutionImageAnalysisOutputSchema},
-  prompt: `You are an expert environmental intelligence agent.
-  
-Analyze this image for environmental pollution. Identify the type, severity, and specific materials involved.
-Provide a clear summary and a remediation suggestion aligned with environmental safety protocols.
+  prompt: `Analyze this image for environmental pollution. Act as an environmental expert.
+Analyze the provided image and return your findings as a JSON object.
+
+Include:
+- pollutionType: 'air', 'water', or 'land'
+- severity: 'Low', 'Medium', 'High', or 'Severe'
+- detectedMaterials: An array of specific materials identified (e.g., "plastic bottles", "industrial sludge")
+- summary: A short 2-sentence description of what you see on the ground
+- remediation: An immediate recommended actionable step
 
 Image: {{media url=photoDataUri}}`,
 });
