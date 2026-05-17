@@ -40,6 +40,7 @@ interface LeafletMapProps {
   natureSpots: BaseSpot[];
   center: [number, number];
   onMapClick?: (lat: number, lng: number) => void;
+  onSelectSpot?: (spot: BaseSpot | Report) => void;
   filter: string;
 }
 
@@ -66,7 +67,7 @@ function MapClickHandler({ onClick }: { onClick?: (lat: number, lng: number) => 
   return null;
 }
 
-export default function LeafletMap({ reports, natureSpots, center, onMapClick, filter }: LeafletMapProps) {
+export default function LeafletMap({ reports, natureSpots, center, onMapClick, onSelectSpot, filter }: LeafletMapProps) {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -110,6 +111,9 @@ export default function LeafletMap({ reports, natureSpots, center, onMapClick, f
           key={spot.id} 
           position={[spot.lat, spot.lng]} 
           icon={spot.status === 'safe' ? safeIcon! : pollutedIcon!}
+          eventHandlers={{
+            click: () => onSelectSpot?.(spot)
+          }}
         >
           <Popup className="custom-popup" closeButton={false}>
             <div className="p-4 min-w-[260px] max-w-[300px]">

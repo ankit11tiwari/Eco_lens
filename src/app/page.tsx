@@ -10,17 +10,11 @@ import {
   AlertTriangle, 
   ShieldCheck, 
   Search, 
-  Filter, 
   Camera, 
   Layers, 
-  Compass, 
   Target, 
   MapPin,
-  ChevronLeft,
-  Info,
-  Wind,
-  Droplets,
-  Mountain
+  Wind
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -43,9 +37,9 @@ const LeafletMap = dynamic(() => import('@/components/Map/LeafletMap'), {
   )
 });
 
-const INDIAN_CITIES = [
-  { name: "Mumbai", coords: [19.0760, 72.8777] as [number, number] },
+const MAJOR_CITIES = [
   { name: "Delhi", coords: [28.6139, 77.2090] as [number, number] },
+  { name: "Mumbai", coords: [19.0760, 72.8777] as [number, number] },
   { name: "Bengaluru", coords: [12.9716, 77.5946] as [number, number] },
   { name: "Hyderabad", coords: [17.3850, 78.4867] as [number, number] },
   { name: "Ahmedabad", coords: [23.0225, 72.5714] as [number, number] },
@@ -54,10 +48,9 @@ const INDIAN_CITIES = [
   { name: "Kanpur", coords: [26.4499, 80.3319] as [number, number] },
   { name: "Ludhiana", coords: [30.9010, 75.8573] as [number, number] },
   { name: "Visakhapatnam", coords: [17.6868, 83.2185] as [number, number] },
-  { name: "Gurugram", coords: [28.4595, 77.0266] as [number, number] },
-  { name: "Guwahati", coords: [26.1445, 91.7362] as [number, number] },
   { name: "Srinagar", coords: [34.0837, 74.7973] as [number, number] },
   { name: "Kochi", coords: [9.9312, 76.2673] as [number, number] },
+  { name: "Guwahati", coords: [26.1445, 91.7362] as [number, number] },
 ];
 
 export default function Home() {
@@ -66,7 +59,7 @@ export default function Home() {
   const [activeFilter, setActiveFilter] = useState<EnvironmentalCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpot, setSelectedSpot] = useState<BaseSpot | Report | null>(null);
-  const [mapCenter, setMapCenter] = useState<[number, number]>([20.5937, 78.9629]);
+  const [mapCenter, setMapCenter] = useState<[number, number]>([22.5726, 78.4169]);
   const [aqiData, setAqiData] = useState<AirQualityData | null>(null);
   const { toast } = useToast();
 
@@ -101,13 +94,9 @@ export default function Home() {
     }
   };
 
-  const handleSuccess = async (data: any) => {
-    try {
-      addReport(data);
-      toast({ title: "Report Authenticated", description: "Your incident is now live on the India quality map." });
-    } catch (error) {
-      toast({ title: "Database Sync Error", variant: "destructive" });
-    }
+  const handleSuccess = (data: any) => {
+    addReport(data);
+    toast({ title: "Report Authenticated", description: "Your incident is now live on the India quality map." });
   };
 
   const allSpots = useMemo(() => [...reports, ...natureSpots], [reports, natureSpots]);
@@ -120,9 +109,6 @@ export default function Home() {
       return matchesFilter && matchesSearch;
     });
   }, [allSpots, activeFilter, searchQuery]);
-
-  const hotspotsCount = reports.length;
-  const safeHavensCount = natureSpots.length;
 
   return (
     <main className="flex h-screen w-screen overflow-hidden bg-background font-body text-foreground">
@@ -138,7 +124,7 @@ export default function Home() {
             </div>
             <div>
               <h1 className="text-xl font-black tracking-tight leading-none">EcoLens AI</h1>
-              <p className="text-[10px] text-green-200 uppercase font-black tracking-[0.2em] mt-1">India Environmental Status</p>
+              <p className="text-[10px] text-green-200 uppercase font-black tracking-[0.2em] mt-1">Environmental Intelligence</p>
             </div>
           </div>
         </div>
@@ -181,7 +167,7 @@ export default function Home() {
 
           {/* Inspection Card or General Stats */}
           {selectedSpot ? (
-            <div className="bg-gradient-to-b from-muted/20 to-white border border-border rounded-2xl p-5 shadow-sm space-y-4 animate-in fade-in slide-in-from-top-2">
+            <div className="bg-gradient-to-b from-muted/20 to-white border border-border rounded-2xl p-5 shadow-sm space-y-4 animate-fadeIn">
               <div className="flex justify-between items-start">
                 <div>
                   <span className={cn(
@@ -190,16 +176,17 @@ export default function Home() {
                     selectedSpot.category === 'water' ? 'bg-blue-100 text-blue-800' : 
                     selectedSpot.category === 'nature' ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-800'
                   )}>
-                    {selectedSpot.category} Quality Index
+                    {selectedSpot.category} domain
                   </span>
                   <h3 className="text-lg font-black text-foreground mt-2">{selectedSpot.title}</h3>
                 </div>
-                {selectedSpot.status === 'polluted' && (
-                  <div className="text-right">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase">Severity</p>
-                    <p className="text-xl font-black text-destructive">{selectedSpot.severity || 'High'}</p>
-                  </div>
-                )}
+                <div className="text-right">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Severity</p>
+                  <p className={cn(
+                    "text-xl font-black",
+                    selectedSpot.status === 'safe' ? "text-emerald-600" : "text-destructive"
+                  )}>{selectedSpot.severity || (selectedSpot.status === 'safe' ? 'Good' : 'High')}</p>
+                </div>
               </div>
 
               <div className="border-t border-dashed border-border pt-3">
@@ -208,7 +195,7 @@ export default function Home() {
                   selectedSpot.status === 'safe' ? 'text-emerald-600' : 'text-rose-500'
                 )}>
                   {selectedSpot.status === 'safe' ? <ShieldCheck size={14} /> : <AlertTriangle size={14} />} 
-                  {selectedSpot.status === 'safe' ? 'Environmental Baseline' : 'Ground Reality Alert'}
+                  {selectedSpot.status === 'safe' ? 'Pristine Baseline' : 'Hotspot Analysis'}
                 </span>
                 <p className="text-sm text-muted-foreground mt-1 leading-relaxed font-medium">{selectedSpot.description}</p>
               </div>
@@ -217,7 +204,7 @@ export default function Home() {
                 <div className="bg-[#2d6a4f]/5 border border-[#2d6a4f]/10 rounded-xl p-3 flex items-start gap-2.5">
                   <ShieldCheck className="text-[#2d6a4f] shrink-0 mt-0.5" size={18} />
                   <div>
-                    <p className="text-[10px] font-black text-[#1b4332] uppercase tracking-wider">CPCB Aligned Remediation</p>
+                    <p className="text-[10px] font-black text-[#1b4332] uppercase tracking-wider">AI Remediation Plan</p>
                     <p className="text-xs text-muted-foreground mt-0.5 font-bold leading-tight">{selectedSpot.remediationSuggestion}</p>
                   </div>
                 </div>
@@ -235,7 +222,7 @@ export default function Home() {
               {/* Local AI Intelligence Panel */}
               <div className="bg-[#2d6a4f]/5 border border-[#2d6a4f]/10 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Local AI Intelligence</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Grid Intelligence</span>
                   {aqiData ? (
                     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/50 border border-white/80 shadow-sm">
                       <div className={cn("w-1.5 h-1.5 rounded-full", aqiData.aqi < 100 ? "bg-emerald-500" : "bg-rose-500")} />
@@ -248,7 +235,7 @@ export default function Home() {
                 <div className="flex items-end justify-between">
                   <div>
                     <p className="text-4xl font-black text-[#1b4332] leading-none">{aqiData?.aqi || '--'}</p>
-                    <p className="text-[10px] font-black text-[#1b4332]/60 uppercase tracking-widest mt-1">AQI Index</p>
+                    <p className="text-[10px] font-black text-[#1b4332]/60 uppercase tracking-widest mt-1">Live AQI Index</p>
                   </div>
                   <div className="text-right space-y-1">
                     <p className="text-[9px] font-black text-muted-foreground uppercase">PM2.5: <span className="text-[#1b4332]">{aqiData?.pm25 || '--'}</span></p>
@@ -302,8 +289,8 @@ export default function Home() {
 
         {/* Counter Summary Bar */}
         <div className="p-4 border-t border-border bg-muted/30 flex justify-around text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-          <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-emerald-500 rounded-full"></div> Safe: {safeHavensCount}</span>
-          <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-rose-500 rounded-full"></div> Hotspots: {hotspotsCount}</span>
+          <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-emerald-500 rounded-full"></div> Safe: {natureSpots.length}</span>
+          <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-rose-500 rounded-full"></div> Hotspots: {reports.length}</span>
         </div>
       </div>
 
@@ -311,8 +298,8 @@ export default function Home() {
       <div className="flex-1 h-full relative">
         
         {/* Floating Top Header Bar */}
-        <div className="absolute top-6 left-6 right-6 z-[1000] flex items-center justify-between">
-          <div className="bg-white/90 backdrop-blur-md py-2.5 px-5 rounded-2xl shadow-xl border border-white/50 flex items-center gap-6">
+        <div className="absolute top-6 left-6 right-6 z-[1000] flex items-center justify-between pointer-events-none">
+          <div className="bg-white/90 backdrop-blur-md py-2.5 px-5 rounded-2xl shadow-xl border border-white/50 flex items-center gap-6 pointer-events-auto">
             <div className="flex items-center gap-3">
               <Layers size={18} className="text-primary animate-pulse" />
               <div className="h-4 w-px bg-border/50" />
@@ -322,16 +309,16 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 pointer-events-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="secondary" className="rounded-2xl h-11 px-4 bg-white/90 backdrop-blur-md shadow-xl border border-white/50 gap-2 font-black text-[10px] uppercase">
                   <MapPin size={16} className="text-primary" />
-                  Jump to City
+                  Audit Region
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 backdrop-blur-xl bg-white/90 border-white/40 max-h-64 overflow-y-auto">
-                {INDIAN_CITIES.map((city) => (
+                {MAJOR_CITIES.map((city) => (
                   <DropdownMenuItem 
                     key={city.name} 
                     onClick={() => setMapCenter(city.coords)}
@@ -361,6 +348,7 @@ export default function Home() {
           center={mapCenter} 
           onMapClick={handleMapClick}
           filter={activeFilter}
+          onSelectSpot={setSelectedSpot}
         />
 
         {/* Core Primary Call To Action Button (Log Pollution) */}
@@ -383,4 +371,3 @@ export default function Home() {
     </main>
   );
 }
-
