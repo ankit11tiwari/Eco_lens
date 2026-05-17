@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { analyzePollutionImage, type PollutionImageAnalysisOutput } from '@/ai/flows/pollution-image-analysis';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
@@ -34,15 +33,27 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
   const [description, setDescription] = useState('');
   const { toast } = useToast();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const convertToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        resolve(reader.result as string);
+      };
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhoto(reader.result as string);
-        handleAnalyze(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      try {
+        const base64 = await convertToBase64(file);
+        setPhoto(base64);
+        handleAnalyze(base64);
+      } catch (error) {
+        toast({ title: "Image Processing Error", variant: "destructive" });
+      }
     }
   };
 
@@ -55,7 +66,7 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
       setTitle(`${result.pollutionType.toUpperCase()} ALERT`);
       setCategory(result.pollutionType as EnvironmentalCategory);
     } catch (error) {
-      toast({ title: "Analysis Failed", variant: "destructive" });
+      toast({ title: "AI Analysis Failed", variant: "destructive" });
     } finally {
       setAnalyzing(false);
     }
@@ -218,7 +229,7 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
             disabled={!photo || loading || analyzing}
             className="gap-2 rounded-xl font-black bg-primary hover:bg-primary/90 min-w-[120px]"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="w-4 h-4" />}
             Log Alert
           </Button>
         </DialogFooter>
