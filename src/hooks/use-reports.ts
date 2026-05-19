@@ -50,9 +50,9 @@ export function useReports() {
   ], []);
 
   const allSpots = useMemo(() => {
-    const reportIds = new Set(researchData.map(d => d.id));
-    const filteredUserReports = userReports ? userReports.filter(r => !reportIds.has(r.id)) : [];
-    return [...researchData, ...filteredUserReports];
+    const researchIds = new Set(researchData.map(d => d.id));
+    const uniqueUserReports = userReports ? userReports.filter(r => !researchIds.has(r.id)) : [];
+    return [...researchData, ...uniqueUserReports];
   }, [researchData, userReports]);
 
   const addReport = (reportData: Omit<Report, 'id'>) => {
