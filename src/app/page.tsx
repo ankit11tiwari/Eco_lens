@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -55,11 +56,11 @@ const MAJOR_CITIES = [
 ];
 
 export default function Home() {
-  const { reports, natureSpots, addReport } = useReports();
+  const { allSpots, addReport } = useReports();
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<EnvironmentalCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSpot, setSelectedSpot] = useState<BaseSpot | Report | null>(null);
+  const [selectedSpot, setSelectedSpot] = useState<BaseSpot | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([22.5726, 78.4169]);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [aqiData, setAqiData] = useState<AirQualityData | null>(null);
@@ -106,8 +107,6 @@ export default function Home() {
     toast({ title: "Incident Logged", description: "Your AI-verified alert is now live on the India map." });
   };
 
-  const allSpots = useMemo(() => [...reports, ...natureSpots], [reports, natureSpots]);
-  
   const filteredSpots = useMemo(() => {
     return allSpots.filter(spot => {
       const matchesFilter = activeFilter === 'all' || spot.category === activeFilter;
@@ -142,6 +141,9 @@ export default function Home() {
       window.removeEventListener('mouseup', onMouseUp);
     };
   }, [isDragging]);
+
+  const natureSpots = useMemo(() => allSpots.filter(s => s.status === 'safe'), [allSpots]);
+  const pollutedReports = useMemo(() => allSpots.filter(s => s.status === 'polluted'), [allSpots]);
 
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-background font-body text-foreground">
@@ -311,7 +313,7 @@ export default function Home() {
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-border/50 text-center shadow-sm">
                     <p className="text-[9px] font-black text-muted-foreground uppercase tracking-tighter">Alerts Active</p>
-                    <p className="text-2xl font-black text-rose-600 mt-0.5">{reports.length}</p>
+                    <p className="text-2xl font-black text-rose-600 mt-0.5">{pollutedReports.length}</p>
                   </div>
                 </div>
               </div>
@@ -321,7 +323,7 @@ export default function Home() {
 
         <div className="p-4 border-t border-border bg-muted/30 flex justify-around text-[10px] font-black text-muted-foreground uppercase tracking-widest">
           <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-emerald-500 rounded-full"></div> Safe: {natureSpots.length}</span>
-          <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-rose-500 rounded-full"></div> Hotspots: {reports.length}</span>
+          <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-rose-500 rounded-full"></div> Hotspots: {pollutedReports.length}</span>
         </div>
       </div>
 
@@ -380,12 +382,10 @@ export default function Home() {
         </div>
 
         <LeafletMap 
-          reports={reports} 
-          natureSpots={natureSpots} 
+          spots={filteredSpots}
           center={mapCenter} 
           userLocation={userLocation}
           onMapClick={handleMapClick}
-          filter={activeFilter}
           onSelectSpot={setSelectedSpot}
         />
 

@@ -1,11 +1,12 @@
+
 "use client";
 
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { BaseSpot, Report, EnvironmentalStatus } from '@/hooks/use-reports';
-import { TreePine, AlertTriangle, Wind, Droplets, Mountain, MapPin } from 'lucide-react';
+import { BaseSpot, EnvironmentalStatus } from '@/hooks/use-reports';
+import { TreePine, AlertTriangle, Wind, Droplets, Mountain } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const createCustomIcon = (status: EnvironmentalStatus) => {
@@ -54,13 +55,11 @@ const pollutedIcon = typeof window !== 'undefined' ? createCustomIcon('polluted'
 const userLocationIcon = typeof window !== 'undefined' ? createUserLocationIcon() : null;
 
 interface LeafletMapProps {
-  reports: Report[];
-  natureSpots: BaseSpot[];
+  spots: BaseSpot[];
   center: [number, number];
   userLocation: [number, number] | null;
   onMapClick?: (lat: number, lng: number) => void;
-  onSelectSpot?: (spot: BaseSpot | Report) => void;
-  filter: string;
+  onSelectSpot?: (spot: BaseSpot) => void;
 }
 
 const INDIA_BOUNDS = L.latLngBounds(
@@ -90,7 +89,7 @@ function MapClickHandler({ onClick }: { onClick?: (lat: number, lng: number) => 
   return null;
 }
 
-export default function LeafletMap({ reports, natureSpots, center, userLocation, onMapClick, onSelectSpot, filter }: LeafletMapProps) {
+export default function LeafletMap({ spots, center, userLocation, onMapClick, onSelectSpot }: LeafletMapProps) {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -103,12 +102,6 @@ export default function LeafletMap({ reports, natureSpots, center, userLocation,
       <p className="font-headline font-bold text-primary animate-pulse tracking-tight uppercase text-xs">Ecolens Scanning India...</p>
     </div>
   );
-
-  const allSpots = [...natureSpots, ...reports];
-  const filteredSpots = allSpots.filter(spot => {
-    if (filter === 'all') return true;
-    return spot.category === filter;
-  });
 
   return (
     <MapContainer 
@@ -141,7 +134,7 @@ export default function LeafletMap({ reports, natureSpots, center, userLocation,
         </Marker>
       )}
 
-      {filteredSpots.map((spot) => (
+      {spots.map((spot) => (
         <Marker 
           key={spot.id} 
           position={[spot.lat, spot.lng]} 

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -29,8 +30,7 @@ export interface Report extends BaseSpot {
 }
 
 export function useReports() {
-  const [reports, setReports] = useState<Report[]>([]);
-  const [natureSpots, setNatureSpots] = useState<BaseSpot[]>([]);
+  const [allSpots, setAllSpots] = useState<BaseSpot[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function useReports() {
         ...doc.data()
       })) as Report[];
       
-      const researchData: Report[] = [
+      const researchData: BaseSpot[] = [
         // POLLUTED HOTSPOTS
         { id: 'res-gzb', lat: 28.6692, lng: 77.4538, type: 'pollution', category: 'air', status: 'polluted', title: 'Loni Suburban Zone, Ghaziabad', description: 'Extreme hazardous particulate matter from industrial fumes.', severity: 'Severe', aqi: 485, pollutionType: 'Industrial Smog', remediationSuggestion: 'Strict emissions monitoring and green belt creation.' },
         { id: 'res-noida', lat: 28.5355, lng: 77.3910, type: 'pollution', category: 'air', status: 'polluted', title: 'Sector 62 Industrial Belt, Noida', description: 'High construction dust and heavy traffic emissions.', severity: 'High', aqi: 360, pollutionType: 'Dust/Traffic', remediationSuggestion: 'Dust suppression systems and improved traffic flow.' },
@@ -74,8 +74,7 @@ export function useReports() {
         { id: 'safe-tirupati', lat: 13.6285, lng: 79.4192, type: 'nature', category: 'nature', status: 'safe', title: 'Tirumala Foothills Colony', description: 'Strict environmental control zone.', aqi: 35 },
       ];
 
-      setReports([...researchData, ...userReportList]);
-      setNatureSpots(researchData.filter(s => s.status === 'safe'));
+      setAllSpots([...researchData, ...userReportList]);
       setLoading(false);
     });
 
@@ -90,5 +89,5 @@ export function useReports() {
     });
   };
 
-  return { reports, natureSpots, loading, addReport };
+  return { allSpots, loading, addReport };
 }
