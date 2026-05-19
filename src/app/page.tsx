@@ -67,9 +67,8 @@ export default function Home() {
   const { toast } = useToast();
 
   // Movable button state
-  const [buttonPos, setButtonPos] = useState({ x: 40, y: 40 }); // offset from bottom-right
+  const [buttonPos, setButtonPos] = useState({ x: 40, y: 40 });
   const [isDragging, setIsDragging] = useState(false);
-  const dragRef = useRef<HTMLButtonElement>(null);
 
   const handleLocateMe = useCallback(() => {
     if (typeof window !== 'undefined' && navigator.geolocation) {
@@ -126,11 +125,12 @@ export default function Home() {
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
-      const newX = window.innerWidth - e.clientX - 100; // rough center offset
+      // Calculate new position based on distance from viewport edges
+      const newX = window.innerWidth - e.clientX - 100;
       const newY = window.innerHeight - e.clientY - 40;
       setButtonPos({ 
-        x: Math.max(10, Math.min(newX, window.innerWidth - 250)), 
-        y: Math.max(10, Math.min(newY, window.innerHeight - 100)) 
+        x: Math.max(10, Math.min(newX, window.innerWidth - 300)), 
+        y: Math.max(10, Math.min(newY, window.innerHeight - 150)) 
       });
     };
     const onMouseUp = () => setIsDragging(false);
@@ -146,11 +146,11 @@ export default function Home() {
   }, [isDragging]);
 
   return (
-    <main className="flex h-screen w-screen overflow-hidden bg-background font-body text-foreground">
+    <main className="relative h-screen w-screen overflow-hidden bg-background font-body text-foreground">
       
-      {/* 1. LEFT SIDEBAR: ECO EXPLORER */}
+      {/* 1. OVERLAY SIDEBAR: ECO EXPLORER */}
       <div className={cn(
-        "w-[420px] h-full bg-white shadow-2xl flex flex-col z-[1001] relative border-r border-border/50 transition-transform duration-300",
+        "absolute top-0 left-0 w-[420px] h-full bg-white shadow-2xl flex flex-col z-[1001] border-r border-border/50 transition-transform duration-500 ease-in-out",
         !sidebarVisible && "-translate-x-full"
       )}>
         
@@ -347,12 +347,12 @@ export default function Home() {
         </button>
       )}
 
-      {/* 2. RIGHT SIDEBAR: FULL SCREEN MAP INFRASTRUCTURE */}
-      <div className="flex-1 h-full relative">
+      {/* 2. FULL SCREEN MAP INFRASTRUCTURE */}
+      <div className="w-full h-full relative">
         
         {/* Floating Top Header Bar */}
         <div className="absolute top-6 left-6 right-6 z-[1000] flex items-center justify-between pointer-events-none">
-          <div className="bg-white/90 backdrop-blur-md py-2.5 px-5 rounded-2xl shadow-xl border border-white/50 flex items-center gap-6 pointer-events-auto">
+          <div className="bg-white/90 backdrop-blur-md py-2.5 px-5 rounded-2xl shadow-xl border border-white/50 flex items-center gap-6 pointer-events-auto ml-auto md:ml-0">
             <div className="flex items-center gap-3">
               <Layers size={18} className="text-primary animate-pulse" />
               <div className="h-4 w-px bg-border/50" />
@@ -412,7 +412,7 @@ export default function Home() {
             right: buttonPos.x,
             zIndex: 1000
           }}
-          className="flex items-center group"
+          className="flex items-center group pointer-events-auto"
         >
           {/* Mobility Handle */}
           <button 
