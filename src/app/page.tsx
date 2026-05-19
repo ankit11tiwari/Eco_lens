@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { useReports, EnvironmentalCategory, Report, BaseSpot } from '@/hooks/use-reports';
 import { ReportModal } from '@/components/Report/ReportModal';
@@ -13,7 +13,9 @@ import {
   Camera, 
   Layers, 
   Target, 
-  MapPin
+  MapPin,
+  X,
+  GripVertical
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -61,7 +63,13 @@ export default function Home() {
   const [selectedSpot, setSelectedSpot] = useState<BaseSpot | Report | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([22.5726, 78.4169]);
   const [aqiData, setAqiData] = useState<AirQualityData | null>(null);
+  const [sidebarVisible, setSidebarVisible] = useState(true);
   const { toast } = useToast();
+
+  // Movable button state
+  const [buttonPos, setButtonPos] = useState({ x: 40, y: 40 }); // offset from bottom-right
+  const [isDragging, setIsDragging] = useState(false);
+  const dragRef = useRef<HTMLButtonElement>(null);
 
   const handleLocateMe = useCallback(() => {
     if (typeof window !== 'undefined' && navigator.geolocation) {
@@ -110,14 +118,44 @@ export default function Home() {
     });
   }, [allSpots, activeFilter, searchQuery]);
 
+  // Drag logic for the floating button
+  const onMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+  };
+
+  useEffect(() => {
+    const onMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      const newX = window.innerWidth - e.clientX - 100; // rough center offset
+      const newY = window.innerHeight - e.clientY - 40;
+      setButtonPos({ 
+        x: Math.max(10, Math.min(newX, window.innerWidth - 250)), 
+        y: Math.max(10, Math.min(newY, window.innerHeight - 100)) 
+      });
+    };
+    const onMouseUp = () => setIsDragging(false);
+
+    if (isDragging) {
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    }
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+  }, [isDragging]);
+
   return (
     <main className="flex h-screen w-screen overflow-hidden bg-background font-body text-foreground">
       
       {/* 1. LEFT SIDEBAR: ECO EXPLORER */}
-      <div className="w-[420px] h-full bg-white shadow-2xl flex flex-col z-[1001] relative border-r border-border/50">
+      <div className={cn(
+        "w-[420px] h-full bg-white shadow-2xl flex flex-col z-[1001] relative border-r border-border/50 transition-transform duration-300",
+        !sidebarVisible && "-translate-x-full"
+      )}>
         
         {/* Branding */}
-        <div className="p-6 border-b border-border bg-gradient-to-r from-[#1b4332] to-[#2d6a4f] text-white">
+        <div className="p-6 border-b border-border bg-gradient-to-r from-[#1b4332] to-[#2d6a4f] text-white relative">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md">
               <Leaf className="text-green-400 fill-green-400" size={24} />
@@ -127,6 +165,12 @@ export default function Home() {
               <p className="text-[10px] text-green-200 uppercase font-black tracking-[0.2em] mt-1">Environmental Intelligence</p>
             </div>
           </div>
+          <button 
+            onClick={() => setSidebarVisible(false)}
+            className="absolute top-6 right-6 p-1.5 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+          >
+            <X size={16} />
+          </button>
         </div>
 
         {/* Dynamic Panel Content */}
@@ -167,7 +211,13 @@ export default function Home() {
 
           {/* Inspection Card or General Stats */}
           {selectedSpot ? (
-            <div className="bg-gradient-to-b from-muted/20 to-white border border-border rounded-2xl p-5 shadow-sm space-y-4 animate-fadeIn">
+            <div className="bg-gradient-to-b from-muted/20 to-white border border-border rounded-2xl p-5 shadow-sm space-y-4 animate-fadeIn relative">
+              <button 
+                onClick={() => setSelectedSpot(null)}
+                className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-1 transition-colors"
+              >
+                <X size={16} />
+              </button>
               <div className="flex justify-between items-start">
                 <div>
                   <span className={cn(
@@ -209,13 +259,6 @@ export default function Home() {
                   </div>
                 </div>
               )}
-              
-              <button 
-                onClick={() => setSelectedSpot(null)} 
-                className="w-full py-3 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest hover:text-foreground border border-border rounded-xl hover:bg-muted/30 transition-all"
-              >
-                Back to National Overview
-              </button>
             </div>
           ) : (
             <>
@@ -294,6 +337,16 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Sidebar Toggle (when hidden) */}
+      {!sidebarVisible && (
+        <button 
+          onClick={() => setSidebarVisible(true)}
+          className="fixed top-6 left-6 z-[1002] bg-[#2d6a4f] text-white p-3 rounded-2xl shadow-xl hover:scale-105 transition-all"
+        >
+          <Leaf size={20} />
+        </button>
+      )}
+
       {/* 2. RIGHT SIDEBAR: FULL SCREEN MAP INFRASTRUCTURE */}
       <div className="flex-1 h-full relative">
         
@@ -351,14 +404,32 @@ export default function Home() {
           onSelectSpot={setSelectedSpot}
         />
 
-        {/* Core Primary Call To Action Button (Log Pollution) */}
-        <button 
-          onClick={() => setReportModalOpen(true)}
-          className="absolute bottom-10 right-10 z-[1000] bg-[#2d6a4f] hover:bg-[#1b4332] text-white font-black px-8 py-5 rounded-3xl shadow-2xl flex items-center gap-3 transition-all active:scale-95 border-2 border-white/20 uppercase text-sm tracking-widest group"
+        {/* Movable Core Primary Call To Action Button (Log Pollution) */}
+        <div 
+          style={{ 
+            position: 'absolute', 
+            bottom: buttonPos.y, 
+            right: buttonPos.x,
+            zIndex: 1000
+          }}
+          className="flex items-center group"
         >
-          <Camera size={24} className="fill-white/10 group-hover:rotate-12 transition-transform" />
-          <span>Log Pollution Alert</span>
-        </button>
+          {/* Mobility Handle */}
+          <button 
+            onMouseDown={onMouseDown}
+            className="p-2 bg-white/80 backdrop-blur-md border border-white/50 rounded-l-3xl shadow-2xl cursor-grab active:cursor-grabbing text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
+          >
+            <GripVertical size={20} />
+          </button>
+          
+          <button 
+            onClick={() => setReportModalOpen(true)}
+            className="bg-[#2d6a4f] hover:bg-[#1b4332] text-white font-black px-8 py-5 rounded-r-3xl rounded-tl-3xl shadow-2xl flex items-center gap-3 transition-all active:scale-95 border-2 border-white/20 uppercase text-sm tracking-widest"
+          >
+            <Camera size={24} className="fill-white/10 group-hover:rotate-12 transition-transform" />
+            <span>Log Pollution Alert</span>
+          </button>
+        </div>
       </div>
 
       <ReportModal 
