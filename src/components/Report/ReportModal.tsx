@@ -7,8 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { analyzePollutionImage, type PollutionImageAnalysisOutput } from '@/ai/flows/pollution-image-analysis';
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { storage } from '@/services/firebase';
 import { Camera, Loader2, Sparkles, Send, Wind, Droplets, Mountain, AlertCircle, Package } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { EnvironmentalCategory } from '@/hooks/use-reports';
@@ -33,27 +31,16 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
   const [description, setDescription] = useState('');
   const { toast } = useToast();
 
-  const convertToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        resolve(reader.result as string);
-      };
-      reader.onerror = (error) => reject(error);
-    });
-  };
-
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      try {
-        const base64 = await convertToBase64(file);
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = reader.result as string;
         setPhoto(base64);
         handleAnalyze(base64);
-      } catch (error) {
-        toast({ title: "Image Processing Error", variant: "destructive" });
-      }
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -66,7 +53,7 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
       setTitle(`${result.pollutionType.toUpperCase()} ALERT`);
       setCategory(result.pollutionType as EnvironmentalCategory);
     } catch (error) {
-      toast({ title: "AI Analysis Failed", variant: "destructive" });
+      toast({ title: "AI Analysis Failed", description: "Could not analyze image. Please fill details manually.", variant: "destructive" });
     } finally {
       setAnalyzing(false);
     }
@@ -75,33 +62,27 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
   const handleSubmit = async () => {
     if (!photo || !lat || !lng) return;
     setLoading(true);
-    try {
-      const storageRef = ref(storage, `reports/${Date.now()}.jpg`);
-      await uploadString(storageRef, photo, 'data_url');
-      const imageUrl = await getDownloadURL(storageRef);
-
-      onSuccess({
-        title,
-        description,
-        pollutionType: aiResult?.pollutionType || 'Unknown',
-        severity: aiResult?.severity || 'Medium',
-        remediationSuggestion: aiResult?.remediation || '',
-        detectedMaterials: aiResult?.detectedMaterials || [],
-        imageUrl,
-        lat,
-        lng,
-        type: 'pollution',
-        category,
-        status: 'polluted'
-      });
-      
-      onOpenChange(false);
-      reset();
-    } catch (error) {
-      toast({ title: "Submission Failed", variant: "destructive" });
-    } finally {
-      setLoading(false);
-    }
+    
+    // In a full implementation, we'd upload to Firebase Storage here.
+    // For the MVP, we pass the data to the parent which handles Firestore write.
+    onSuccess({
+      title: title || 'Unnamed Pollution Incident',
+      description: description || 'No description provided.',
+      pollutionType: aiResult?.pollutionType || category,
+      severity: aiResult?.severity || 'Medium',
+      remediationSuggestion: aiResult?.remediation || '',
+      detectedMaterials: aiResult?.detectedMaterials || [],
+      imageUrl: photo, // Storing data URI for instant feedback in MVP
+      lat,
+      lng,
+      type: 'pollution',
+      category,
+      status: 'polluted'
+    });
+    
+    onOpenChange(false);
+    reset();
+    setLoading(false);
   };
 
   const reset = () => {
@@ -128,11 +109,12 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
               <input
                 type="file"
                 accept="image/*"
+                capture="environment"
                 onChange={handleFileChange}
                 className="absolute inset-0 opacity-0 cursor-pointer"
               />
               <Camera className="w-12 h-12 text-primary mb-2" />
-              <span className="text-sm font-bold text-primary">Upload Incident Photo</span>
+              <span className="text-sm font-bold text-primary">Capture/Upload Photo</span>
             </div>
           ) : (
             <div className="space-y-4">
@@ -141,7 +123,7 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
                 {analyzing && (
                   <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white backdrop-blur-sm">
                     <Loader2 className="animate-spin mb-2" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Gemini 1.5 Flash Scanning...</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest">AI Scanning Grid...</span>
                   </div>
                 )}
               </div>
@@ -172,14 +154,6 @@ export function ReportModal({ open, onOpenChange, lat, lng, onSuccess }: ReportM
                       ))}
                     </div>
                   )}
-
-                  <div className="pt-2 border-t border-secondary/20">
-                    <p className="text-[9px] font-black uppercase text-secondary-foreground/50 mb-1">AI Remediation Plan</p>
-                    <div className="flex items-start gap-2 p-2 bg-white/50 rounded-xl">
-                      <AlertCircle className="w-3 h-3 text-secondary mt-0.5" />
-                      <p className="text-[10px] font-bold leading-tight">{aiResult.remediation}</p>
-                    </div>
-                  </div>
                 </div>
               )}
 
