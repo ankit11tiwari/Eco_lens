@@ -56,7 +56,7 @@ export async function fetchAirQuality(lat: number, lng: number): Promise<AirQual
 }
 
 function getSimulatedAirQuality(lat: number, lng: number): AirQualityData {
-  // Research-based regional simulation logic
+  // Research-based regional simulation logic for India
   const isIndoGangetic = lat > 23 && lat < 31 && lng > 74 && lng < 88;
   const isHimalayan = lat > 30;
   const isCoast = (lng < 74 || lng > 84) && lat < 22;
