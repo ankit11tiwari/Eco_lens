@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from 'react';
@@ -6,7 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap } from 're
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { BaseSpot, Report, EnvironmentalStatus } from '@/hooks/use-reports';
-import { TreePine, AlertTriangle, Wind, Droplets, Mountain } from 'lucide-react';
+import { TreePine, AlertTriangle, Wind, Droplets, Mountain, MapPin } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const createCustomIcon = (status: EnvironmentalStatus) => {
@@ -32,13 +31,33 @@ const createCustomIcon = (status: EnvironmentalStatus) => {
   });
 };
 
+const createUserLocationIcon = () => {
+  const html = renderToStaticMarkup(
+    <div className="relative flex items-center justify-center w-8 h-8">
+      <div className="absolute w-full h-full bg-blue-500/20 rounded-full animate-ping" />
+      <div className="relative w-4 h-4 bg-blue-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
+        <div className="w-1.5 h-1.5 bg-white rounded-full" />
+      </div>
+    </div>
+  );
+
+  return L.divIcon({
+    html,
+    className: 'custom-div-icon',
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+  });
+};
+
 const safeIcon = typeof window !== 'undefined' ? createCustomIcon('safe') : null;
 const pollutedIcon = typeof window !== 'undefined' ? createCustomIcon('polluted') : null;
+const userLocationIcon = typeof window !== 'undefined' ? createUserLocationIcon() : null;
 
 interface LeafletMapProps {
   reports: Report[];
   natureSpots: BaseSpot[];
   center: [number, number];
+  userLocation: [number, number] | null;
   onMapClick?: (lat: number, lng: number) => void;
   onSelectSpot?: (spot: BaseSpot | Report) => void;
   filter: string;
@@ -53,8 +72,7 @@ function MapController({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
     if (center) {
-      // Smoothly glide to the new center with a duration of 1.5s
-      map.flyTo(center, 10, {
+      map.flyTo(center, 12, {
         animate: true,
         duration: 1.5 
       });
@@ -72,7 +90,7 @@ function MapClickHandler({ onClick }: { onClick?: (lat: number, lng: number) => 
   return null;
 }
 
-export default function LeafletMap({ reports, natureSpots, center, onMapClick, onSelectSpot, filter }: LeafletMapProps) {
+export default function LeafletMap({ reports, natureSpots, center, userLocation, onMapClick, onSelectSpot, filter }: LeafletMapProps) {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -110,6 +128,18 @@ export default function LeafletMap({ reports, natureSpots, center, onMapClick, o
       
       <MapController center={center} />
       <MapClickHandler onClick={onMapClick} />
+
+      {/* User Current Location Marker */}
+      {userLocation && (
+        <Marker position={userLocation} icon={userLocationIcon!} zIndexOffset={1000}>
+          <Popup className="custom-popup" closeButton={false}>
+            <div className="p-3 text-center">
+              <p className="text-[10px] font-black uppercase text-blue-600 tracking-widest">You are here</p>
+              <p className="text-xs font-bold text-muted-foreground mt-1">Live GPS Coordinates Active</p>
+            </div>
+          </Popup>
+        </Marker>
+      )}
 
       {filteredSpots.map((spot) => (
         <Marker 

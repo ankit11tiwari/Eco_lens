@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useReports, EnvironmentalCategory, Report, BaseSpot } from '@/hooks/use-reports';
 import { ReportModal } from '@/components/Report/ReportModal';
@@ -62,11 +61,11 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpot, setSelectedSpot] = useState<BaseSpot | Report | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([22.5726, 78.4169]);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [aqiData, setAqiData] = useState<AirQualityData | null>(null);
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const { toast } = useToast();
 
-  // Movable button state
   const [buttonPos, setButtonPos] = useState({ x: 40, y: 40 });
   const [isDragging, setIsDragging] = useState(false);
 
@@ -76,10 +75,11 @@ export default function Home() {
         (position) => {
           const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
           setMapCenter(coords);
-          toast({ title: "GPS Locked", description: "Displaying quality data for your coordinates." });
+          setUserLocation(coords);
+          toast({ title: "GPS Locked", description: "Displaying quality data for your exact coordinates." });
         },
         () => {
-          toast({ title: "GPS Unavailable", description: "Using default regional coordinates.", variant: "destructive" });
+          toast({ title: "GPS Unavailable", description: "Please enable location services.", variant: "destructive" });
         }
       );
     }
@@ -117,7 +117,6 @@ export default function Home() {
     });
   }, [allSpots, activeFilter, searchQuery]);
 
-  // Drag logic for the floating button
   const onMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);
   };
@@ -125,7 +124,6 @@ export default function Home() {
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
-      // Calculate new position based on distance from viewport edges
       const newX = window.innerWidth - e.clientX - 100;
       const newY = window.innerHeight - e.clientY - 40;
       setButtonPos({ 
@@ -148,13 +146,11 @@ export default function Home() {
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-background font-body text-foreground">
       
-      {/* 1. OVERLAY SIDEBAR: ECO EXPLORER */}
       <div className={cn(
         "absolute top-0 left-0 w-[420px] h-full bg-white shadow-2xl flex flex-col z-[1001] border-r border-border/50 transition-transform duration-500 ease-in-out",
         !sidebarVisible && "-translate-x-full"
       )}>
         
-        {/* Branding */}
         <div className="p-6 border-b border-border bg-gradient-to-r from-[#1b4332] to-[#2d6a4f] text-white relative">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md">
@@ -173,10 +169,8 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Dynamic Panel Content */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6 scrollbar-hide">
           
-          {/* Domain Filter Buttons */}
           <div>
             <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-2">Filter Domains</span>
             <div className="grid grid-cols-4 gap-2">
@@ -197,7 +191,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Search Bar */}
           <div className="relative">
             <Search className="absolute left-3 top-3.5 text-muted-foreground" size={18} />
             <input
@@ -209,7 +202,6 @@ export default function Home() {
             />
           </div>
 
-          {/* Inspection Card or General Stats */}
           {selectedSpot ? (
             <div className="bg-gradient-to-b from-muted/20 to-white border border-border rounded-2xl p-5 shadow-sm space-y-4 animate-fadeIn relative">
               <button 
@@ -262,7 +254,6 @@ export default function Home() {
             </div>
           ) : (
             <>
-              {/* Local AI Intelligence Panel */}
               <div className="bg-[#2d6a4f]/5 border border-[#2d6a4f]/10 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Local Grid Intelligence</span>
@@ -287,7 +278,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Safe Havens Section */}
               <div className="space-y-3">
                 <span className="text-[10px] font-black text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                   <ShieldCheck size={14} className="text-emerald-600" /> Regional Safe Havens
@@ -309,7 +299,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* National Overview Panel */}
               <div className="bg-muted/30 border border-border rounded-2xl p-4 space-y-4">
                 <div className="flex justify-between items-center px-1">
                   <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">National Grid Overview</span>
@@ -330,14 +319,12 @@ export default function Home() {
           )}
         </div>
 
-        {/* Counter Summary Bar */}
         <div className="p-4 border-t border-border bg-muted/30 flex justify-around text-[10px] font-black text-muted-foreground uppercase tracking-widest">
           <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-emerald-500 rounded-full"></div> Safe: {natureSpots.length}</span>
           <span className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 bg-rose-500 rounded-full"></div> Hotspots: {reports.length}</span>
         </div>
       </div>
 
-      {/* Sidebar Toggle (when hidden) */}
       {!sidebarVisible && (
         <button 
           onClick={() => setSidebarVisible(true)}
@@ -347,17 +334,15 @@ export default function Home() {
         </button>
       )}
 
-      {/* 2. FULL SCREEN MAP INFRASTRUCTURE */}
       <div className="w-full h-full relative">
         
-        {/* Floating Top Header Bar */}
         <div className="absolute top-6 left-6 right-6 z-[1000] flex items-center justify-between pointer-events-none">
           <div className="bg-white/90 backdrop-blur-md py-2.5 px-5 rounded-2xl shadow-xl border border-white/50 flex items-center gap-6 pointer-events-auto ml-auto md:ml-0">
             <div className="flex items-center gap-3">
               <Layers size={18} className="text-primary animate-pulse" />
               <div className="h-4 w-px bg-border/50" />
               <span className="text-[10px] font-black text-foreground uppercase tracking-widest flex items-center gap-2">
-                Dynamic Grid Overlays Active
+                Sub-Meter Grid Precision
               </span>
             </div>
           </div>
@@ -394,17 +379,16 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Leaflet Map Engine */}
         <LeafletMap 
           reports={reports} 
           natureSpots={natureSpots} 
           center={mapCenter} 
+          userLocation={userLocation}
           onMapClick={handleMapClick}
           filter={activeFilter}
           onSelectSpot={setSelectedSpot}
         />
 
-        {/* Movable Core Primary Call To Action Button (Log Pollution) */}
         <div 
           style={{ 
             position: 'absolute', 
@@ -414,7 +398,6 @@ export default function Home() {
           }}
           className="flex items-center group pointer-events-auto"
         >
-          {/* Mobility Handle */}
           <button 
             onMouseDown={onMouseDown}
             className="p-2 bg-white/80 backdrop-blur-md border border-white/50 rounded-l-3xl shadow-2xl cursor-grab active:cursor-grabbing text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
